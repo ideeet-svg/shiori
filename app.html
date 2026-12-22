@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHIORI デモ</title>
+<meta name="claude:search" content="同人誌即売会で、サークルが発行するQR付きチケットでだけ電子版を受け取れるアプリの試作です。チケットの読み取り、スペースへのチェックインで特典イラストとスタンプ、紙の本を含む収集状況、透かし入りビューア、サークルのチケット発行と紙の本登録、活動カレンダー、運営の管理画面を触れます。即売会、スタンプラリー、電子書籍のモックアップ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#141317);--card:light-dark(#fff,#1f1d24);--ink:light-dark(#17161b,#f3f1ec);--mute:light-dark(#6b6872,#a9a6b0);--line:light-dark(#e6e1d8,#34313b);--red:#e8452c;--teal:light-dark(#0f6d68,#4fc2b9);--soft:light-dark(#fde9e4,#3a1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:20px max(5vw,16px) 22px}
+.top h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:900}
+.top p{margin:8px 0 0;max-width:62ch;opacity:.95}
+.wrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(20px,4vw,48px);max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;align-items:start}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 18px 40px -20px rgb(0 0 0/.35);position:relative}
+.seg{display:flex;gap:6px;padding:10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.seg button{flex:1;background:transparent;font-weight:700;padding:0 4px;font-size:15px}
+.sub{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}.sub button{background:var(--bg);border:1px solid var(--line);font-size:14px;min-height:40px;padding:0 12px}.sub button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi div{background:var(--soft);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:26px;line-height:1.1}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}.q .row{margin-top:8px}.st{font-size:13px;font-weight:700;color:var(--red)}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.thumbs img{width:54px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.sublist li{align-items:center}.sublist button{min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ev b{display:block;font-size:15px}
+.ev small{color:var(--mute);font-size:13px}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--teal);color:#fff;white-space:nowrap}
+.pill.off{background:var(--mute)}
+.screen{padding:16px;min-height:520px}
+h2{font-size:20px;margin:4px 0 12px;line-height:1.2}
+h3{font-size:16px;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.work{background:transparent;padding:0;text-align:left;border-radius:14px;display:block;width:100%}
+.cover{aspect-ratio:3/4;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:900;line-height:1.15;font-size:15px}
+.cover span{position:relative;text-shadow:0 1px 6px rgb(0 0 0/.35)}
+.cover i{position:absolute;border-radius:50%;opacity:.55}
+.meta{padding:6px 2px 0;font-size:13px;color:var(--mute)}
+.meta strong{color:var(--ink);font-size:14px;display:block}
+.btn{background:var(--red);color:#fff;font-weight:700;width:100%}
+.btn:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.ghost{background:transparent;border:1px solid var(--line);font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.note{font-size:13px;color:var(--mute)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.big{font-size:34px;font-weight:900;line-height:1}
+.stat{background:var(--soft);border-radius:14px;padding:14px}
+.toast{position:absolute;left:16px;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.reader{background:#111;color:#eee;border-radius:14px;overflow:hidden;position:relative}
+.page{aspect-ratio:3/4;position:relative;overflow:hidden;background:#fff}
+.wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:rgb(0 0 0/.09);font-weight:900;font-size:18px;transform:rotate(-24deg);white-space:pre;text-align:center;line-height:2.4}
+.black{position:absolute;inset:0;background:#000;color:#bbb;display:none;place-items:center;text-align:center;padding:20px;font-size:14px}
+.black.on{display:grid}
+.rbar{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;gap:8px}
+.rbar button{background:#2a2a2a;color:#fff;min-width:44px;padding:0 12px}
+.side h2{font-size:clamp(24px,3vw,32px);margin-top:0}
+.steps{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.steps b{display:block;margin-bottom:2px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--teal)}
+.fee{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar div{height:100%;background:var(--red)}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.sw button{background:var(--bg);border:1px solid var(--line);font-size:14px;min-height:40px;padding:0 12px}
+.sw button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);font-weight:700}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+
+<style>
+.tk{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;text-align:left;width:100%;min-height:auto}
+.tk .art{aspect-ratio:3/2;border-radius:8px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:900;font-size:14px}
+.tk small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.qr{width:78px;height:78px;background:#fff;border-radius:6px;padding:4px}
+.cal h4{margin:16px 0 6px;font-size:15px;color:var(--mute)}
+.evr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.evr .d{background:var(--soft);border-radius:10px;text-align:center;padding:6px 0;line-height:1.1}
+.evr .d b{display:block;font-size:20px}
+.evr .d span{font-size:12px;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin:4px 4px 0 0}
+.chip.f{background:var(--teal);border-color:var(--teal);color:#fff}
+.new{color:var(--red);font-weight:700}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stamp{aspect-ratio:1;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--mute);text-align:center;line-height:1.2;padding:4px}
+.stamp.on{border:3px solid var(--red);color:var(--red);font-weight:900;background:var(--soft);transform:rotate(-8deg)}
+.bon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bon div{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3}
+.bon small{position:absolute;left:8px;bottom:6px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 4px #0008}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}.prog div{height:100%;background:var(--teal)}
+.own{min-height:36px;font-size:13px;padding:0 10px;border:1px solid var(--line);background:var(--bg)}.own[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ciq{display:grid;justify-items:center;gap:6px;background:var(--soft);border-radius:14px;padding:14px}.ciq .qr{width:140px;height:140px}
+.map{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:14px;touch-action:manipulation}
+.map .cell{cursor:pointer}.map text{font-family:inherit}
+.here{border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--soft)}.here.ok{background:light-dark(#e3f3f1,#173431)}
+.here b{display:block;font-size:16px}.here .row{margin-top:8px}
+.sel{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--mute);margin:8px 0}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.seg button{white-space:nowrap;font-size:14px;padding:0 2px}
+</style>
+<link rel="icon" href="icon.png">
+</head>
+<body>
+<header class="top">
+  <p style="margin:0 0 6px" id="backLink" hidden><a href="index.html" style="color:#fff">← サービス紹介に戻る</a></p>
+  <h1>SHIORI（しおり）デモ</h1>
+  <p>電子版は会場のスペースで並んで受け取るチケット（QR付きのイラストカードやポストカード）でだけ手に入ります。読むのはアプリの中だけ。スペースにチェックインすると特典とスタンプがもらえ、紙の本も含めた収集状況とサークルの活動を追えます。</p>
+</header>
+
+<main class="wrap">
+  <section class="phone" aria-label="アプリ試作">
+    <nav class="seg" aria-label="画面切り替え">
+      <button id="t-buy">会場</button>
+      <button id="t-map">マップ</button>
+      <button id="t-lib">本棚</button>
+      <button id="t-cal">予定</button>
+      <button id="t-circle">サークル</button>
+      <button id="t-admin">運営</button>
+    </nav>
+    <div class="ev">
+      <div><b id="evName"></b><small id="evTime"></small></div>
+      <span class="pill" id="evPill">チケット制</span>
+    </div>
+    <div class="screen" id="screen"></div>
+    <div class="toast" id="toast" role="status"></div>
+  </section>
+
+  <aside class="side">
+    <h2>この試作で確かめられること</h2>
+    <ol class="steps">
+      <li><span class="tag">並んで受け取る</span><b>アプリでは買えない</b>電子版はサークルのスペースで代金を払い、チケットを受け取った人だけが読めます。「会場」画面の手元のチケットを押すと、QRを読んだときの動きを再現します。</li>
+      <li><span class="tag">チケット</span><b>サークルが発行する1枚1コード</b>サークル画面の「チケット」で、イラストカード・ポストカード・QRのみから選んで発行し、印刷用のコード一覧をコピーできます。1つのコードは1回しか使えません。</li>
+      <li><span class="tag">チェックイン</span><b>行くだけで特典とスタンプ</b>「会場」でスペースのQRを読むとチェックイン。買わなくてもスタンプと特典イラストがもらえます。QRは30秒ごとに変わるので、写真を回しても使えません。</li>
+      <li><span class="tag">会場マップ</span><b>スペースを埋めていく</b>「マップ」でまず位置情報で会場にチェックインし、ホールの配置図からサークルを選んでスペースのQRを読みます。チェックインしたスペースが赤く埋まり、ホールの制覇率が上がります。</li>
+      <li><span class="tag">収集状況</span><b>紙の本もまとめて記録</b>サークルが登録した紙の本を「持ってる」で記録でき、本棚で既刊の収集率が分かります。サークル側も、何人のファンが持っているかを見られます。</li>
+      <li><span class="tag">カレンダー</span><b>活動が両側から見える</b>「予定」画面で、フォロー中のサークルの参加イベントと新刊が並びます。サークルは「予定」タブから参加予定を登録します。</li>
+      <li><span class="tag">画面保護</span><b>透かしと黒塗り</b>本棚から読むと購入者IDの透かしが入り、「スクショを試す」で黒塗りを再現します。</li>
+      <li><span class="tag">管理者</span><b>運営の管理画面</b>チケットの発行・引き換え数、作品の確認、権利者からの申し立て、スクショ検知ログを見られます。</li>
+    </ol>
+    <h3>試作の設定</h3>
+    <div class="sw">
+      <button id="e-app" aria-pressed="true">アプリで見る</button>
+      <button id="e-web" aria-pressed="false">Web版で見る</button>
+      <button id="reset">最初からやり直す</button>
+    </div>
+    <p class="note">作品・サークル・イベント・日程はすべて架空のサンプルです。データはこの端末のブラウザにだけ保存されます。</p>
+  </aside>
+</main>
+
+<script>
+{
+const EV={name:'冬の同人誌即売会（サンプル）',time:'2日目・ホールA'};
+const WORKS=[
+  {id:'w1',sp:'東A-12a',circle:'ねむり堂',title:'夜行列車と猫の話',price:500,pages:6,c:['#2b3a67','#e8452c']},
+  {id:'w2',sp:'東A-15b',circle:'あおば工房',title:'海辺の測量士',price:700,pages:6,c:['#0f6d68','#f4c542']},
+  {id:'w3',sp:'東B-03a',circle:'ひつじ雲',title:'はじめての錬金術',price:400,pages:6,c:['#8a3ffc','#ff8fab']},
+  {id:'w4',sp:'東B-21b',circle:'灯台社',title:'灯台守の一年',price:800,pages:6,c:['#c2410c','#1e293b']}
+];
+const EVENTS=[
+  {id:'e1',d:'2026-12-30',name:'冬の同人誌即売会（サンプル）',place:'大型展示場'},
+  {id:'e2',d:'2027-01-24',name:'創作オンリー「ひだまり市」',place:'都内の展示ホール'},
+  {id:'e3',d:'2027-02-21',name:'猫本オンリー「ねこまつり」',place:'大阪の展示場'},
+  {id:'e4',d:'2027-03-28',name:'創作系即売会（サンプル）',place:'大型展示場'}
+];
+const MYCIRCLE='ねむり堂';
+const VENUE={lat:35.6298,lng:139.7942,r:400};
+const MAPC=[['星屑ポスト','東A-05a','星の手紙'],['こもれび舎','東A-22b',''],['月面喫茶','東B-09a','月のメニュー'],['しろくま印','東B-27a',''],['紙ひこうき','東C-02b','飛行記録'],['ゆうやけ通信','東C-14a',''],['夜更かし堂','東C-30b','深夜二時の本'],['はちみつ書房','東D-07a',''],['ペンギン便','東D-19b','南極だより'],['ことり座','東E-11a',''],['北窓文庫','東E-24b','北の窓から'],['ねじまき屋','東F-04a',''],['雨音工房','東F-16b','雨の日の画集'],['青い鳥居','東F-28a','']].map(([c,sp,nw])=>({c,sp,nw}));
+const mapAll=()=>WORKS.map(w=>({c:w.circle,sp:w.sp,nw:w.title})).concat(MAPC);
+const SEEDP=[{id:'p1',c:'ねむり堂',t:'夜行列車と猫の話',y:2026,pr:500,bundle:true},{id:'p2',c:'ねむり堂',t:'猫と終電',y:2025,pr:500},{id:'p3',c:'ねむり堂',t:'始発を待つ猫',y:2025,pr:400},{id:'p4',c:'あおば工房',t:'海辺の測量士',y:2026,pr:700,bundle:true},{id:'p5',c:'あおば工房',t:'灯台までの距離',y:2025,pr:600},{id:'p6',c:'ひつじ雲',t:'はじめての錬金術',y:2026,pr:400},{id:'p7',c:'灯台社',t:'灯台守の一年',y:2026,pr:800},{id:'p8',c:'灯台社',t:'霧笛',y:2024,pr:700}];
+const BON=['夜空と猫','描き下ろし色紙','ラフ画集'];
+const KEY='kaijo-proto-v3';
+const SEEDJ=[{c:'ねむり堂',e:'e1',sp:'東A-12a',nw:'夜行列車と猫の話'},{c:'あおば工房',e:'e1',sp:'東A-15b',nw:'海辺の測量士'},{c:'ひつじ雲',e:'e1',sp:'東B-03a',nw:'はじめての錬金術'},{c:'灯台社',e:'e1',sp:'東B-21b',nw:'灯台守の一年'},{c:'あおば工房',e:'e2',sp:'C-08',nw:''},{c:'ひつじ雲',e:'e3',sp:'あ-11',nw:'錬金術のつづき'},{c:'灯台社',e:'e4',sp:'西2-40',nw:'灯台守の冬'}];
+const blank=()=>({tab:'buy',web:false,lib:[],checkins:[],ownP:['p5'],paper:SEEDP.slice(),bonusOn:true,bonusArt:0,ciPause:false,reading:null,pg:0,follow:['あおば工房'],onlyF:false,ctab:'post',mine:[],shots:[],down:[],perks:[],
+  tickets:[{code:'A12A-7Q2M',w:'w1',design:'イラストカード',used:false},{code:'B03A-K9X4',w:'w3',design:'ポストカード',used:false},{code:'A15B-3H8P',w:'w2',design:'QRのみ',used:false}],
+  joins:SEEDJ.slice(),here:null,msel:null,tk:[{id:'r1',w:'w3',from:'権利者（サンプル）',why:'自社キャラクターに酷似しており、電子版の頒布はガイドラインで不可',st:'未対応'}],
+  uid:'U-'+Math.random().toString(36).slice(2,7).toUpperCase()});
+let S;
+try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const IMG={};
+const all=()=>WORKS.concat(S.mine);
+const live=()=>all().filter(w=>(w.st||'live')==='live'&&!S.down.includes(w.id));
+const byId=id=>all().find(w=>w.id===id);
+const circles=()=>[...new Set(WORKS.map(w=>w.circle))];
+const colOf=c=>(WORKS.find(w=>w.circle===c)||{c:['#4a3b8f','#ffb347']}).c;
+const bonusOn=c=>c===MYCIRCLE?S.bonusOn:c!=='ひつじ雲';
+const bonusName=c=>c===MYCIRCLE?BON[S.bonusArt]:{'あおば工房':'海辺のスケッチ','灯台社':'灯台の夜明け'}[c]||'描き下ろし';
+const art=(c,seed)=>{const [a,b]=colOf(c);const h=hash(c+seed);return `<svg viewBox="0 0 160 120" width="100%" height="100%" aria-hidden="true"><rect width="160" height="120" fill="${a}"/><circle cx="${40+h%80}" cy="${30+h%30}" r="${18+h%14}" fill="${b}"/><path d="M0 95 Q40 ${70+h%15} 80 92 T160 88 V120 H0Z" fill="#fff" opacity=".25"/><path d="M0 108 Q50 ${92+h%10} 100 106 T160 104 V120 H0Z" fill="#000" opacity=".18"/></svg>`};
+let tt;
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+const cover=w=>`<div class="cover" style="background:linear-gradient(155deg,${w.c[0]},${w.c[0]} 55%,${w.c[1]})"><i style="width:70%;height:52%;right:-18%;top:-8%;background:${w.c[1]}"></i><i style="width:30%;height:22%;left:12%;top:22%;background:#fff;opacity:.25"></i><span>${esc(w.title)}</span></div>`;
+const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+function qr(code){
+  let h=hash(code),r='';const n=21;
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;h=Math.imul(h^(x*31+y),2654435761)>>>0;if(h%7<3)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`}
+  return `<svg class="qr" viewBox="0 0 21 21" aria-label="QRコードの見本">${r}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`;
+}
+const ticket=(t,btn)=>{const w=byId(t.w);if(!w)return'';const art=t.design==='QRのみ'?`background:var(--soft);color:var(--ink)`:`background:linear-gradient(135deg,${w.c[0]},${w.c[1]})`;
+  return `<${btn?'button data-scan="'+esc(t.code)+'"':'div'} class="tk"><div><div class="art" style="${art}">${t.design==='QRのみ'?'電子版引き換えコード':esc(w.title)}</div><small>${esc(t.design)}・${esc(w.circle)}・${esc(t.code)}${t.used?'・使用済み':''}</small></div>${qr(t.code)}</${btn?'button':'div'}>`};
+
+function head(){
+  $('evName').textContent=EV.name;$('evTime').textContent=EV.time;
+  ['buy','map','lib','cal','circle','admin'].forEach(k=>$('t-'+k).setAttribute('aria-pressed',S.tab===k));
+  $('e-app').setAttribute('aria-pressed',!S.web);$('e-web').setAttribute('aria-pressed',S.web);
+}
+
+function redeem(code){
+  code=code.trim().toUpperCase();
+  const t=S.tickets.find(x=>x.code===code);
+  if(!t)return toast('このコードは見つかりません');
+  if(t.used)return toast('このチケットは使用済みです');
+  const w=byId(t.w);
+  if(!w||S.down.includes(w.id))return toast('この作品は現在読めません');
+  t.used=true;if(!S.lib.includes(w.id))S.lib.push(w.id);
+  toast(`「${w.title}」を本棚に追加しました`);render();
+}
+
+function checkin(c){
+  if(!S.here)return toast('先に「マップ」で会場チェックイン（GPS）をしてください');
+  if(c===MYCIRCLE&&S.ciPause)return toast('このスペースは混雑のためチェックインを止めています');
+  if(S.checkins.some(x=>x.c===c&&x.e==='e1'))return toast('このスペースはチェックイン済みです');
+  S.checkins.push({c,e:'e1',at:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})});
+  const n=S.checkins.filter(x=>x.e==='e1').length,tot=mapAll().length;
+  toast(`${c}にチェックイン！スタンプ${bonusOn(c)?'と特典イラスト「'+bonusName(c)+'」':''}をもらいました${n===tot?'。東ホール制覇！':n%5===0?`。${n}スペース達成で記念バッジ獲得`:''}`);render();
+}
+function vBuy(){
+  const mineT=S.tickets.filter(t=>!t.used&&!t.mine).slice(0,3);
+  return `<h2>チケットを読み取る</h2>
+  <p class="note" style="margin-top:-6px">電子版はアプリでは買えません。スペースで代金を払って受け取ったチケットのQRを読むか、コードを入力します。</p>
+  <div class="row" style="margin:10px 0 14px"><input id="code" placeholder="コード（例 A12A-7Q2M）" autocomplete="off"><button class="ghost" id="redeem" style="flex:0 0 auto">登録</button></div>
+  <h3>手元のチケット（サンプル。押すとQRを読み取ります）</h3>
+  <div style="display:grid;gap:10px">${mineT.length?mineT.map(t=>ticket(t,true)).join(''):'<p class="note">未使用のチケットはありません。サークル画面でチケットを発行すると、ここに1枚届きます。</p>'}</div>
+  <h3>スペースにチェックイン</h3>${S.here?'':'<p class="note" style="margin:-4px 0 8px;color:var(--red)">先に「マップ」で会場チェックイン（位置情報）が必要です。</p>'}
+  <p class="note" style="margin:-4px 0 8px">スペースに置かれたQR（30秒ごとに変わる）を読むと、買わなくてもスタンプと特典イラストがもらえます。</p>
+  <ul class="list sublist">${circles().map(c=>{const done=S.checkins.some(x=>x.c===c&&x.e==='e1');const w=WORKS.find(x=>x.circle===c);return `<li><span>${esc(c)} ${esc(w.sp)}<br><small class="note">${bonusOn(c)?'特典：'+esc(bonusName(c)):'スタンプのみ'}</small></span><button class="${done?'ghost':'btn'}" style="width:auto" data-ci="${esc(c)}" ${done?'disabled':''}>${done?'済み':'チェックイン'}</button></li>`}).join('')}</ul>
+  <h3>この会場で頒布中</h3>
+  <div class="grid">${live().map(w=>`<div>${cover(w)}<div class="meta"><strong>${esc(w.title)}</strong>${esc(w.sp)}・${esc(w.circle)}・${yen(w.price)}</div><p class="note" style="margin:4px 0 0">${S.lib.includes(w.id)?'本棚にあります':'スペースで受け取れます'}</p></div>`).join('')}</div>`;
+}
+
+function dist(a,b,c,d){const R=6371e3,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function hereBox(){
+  if(S.here)return `<div class="here ok"><b>会場チェックイン済み</b><small class="note">${esc(S.here.how)}・${esc(S.here.at)}。スペースのQRを読むとチェックインできます。</small><div class="row"><button class="ghost" id="leave" style="width:auto">会場を出る（デモ）</button></div></div>`;
+  return `<div class="here"><b>まず会場にチェックイン</b><small class="note">位置情報で会場の中にいるかを確かめます。スペースへのチェックインはその後です。</small><div class="row"><button class="btn" id="gps">現在地で会場チェックイン</button><button class="ghost" id="fakeHere" style="flex:0 0 auto">デモ：会場にいる</button></div></div>`;
+}
+function vMap(){
+  const A=mapAll(),done=c=>S.checkins.some(x=>x.c===c&&x.e==='e1'),n=A.filter(x=>done(x.c)).length;
+  const at={};A.forEach(x=>{const m=x.sp.match(/^東([A-F])-(\d\d)/);if(m)at[m[1]+(+m[2])]=x});
+  const cw=22,ch=17,top=26;let g='';
+  'ABCDEF'.split('').forEach((L,i)=>{const x0=8+i*58;g+=`<text x="${x0+cw}" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${L}</text>`;
+    for(let k=1;k<=32;k++){const col=k<=16?0:1,row=k<=16?k-1:32-k,x=x0+col*cw,y=top+row*ch,o=at[L+k];
+      let fill='var(--line)',st='none',sw=0,lab='';
+      if(o){const f=S.follow.includes(o.c);fill=done(o.c)?'var(--red)':'var(--teal)';if(f){st='#f4c542';sw=2.5}if(S.msel===o.c){st='var(--ink)';sw=3}lab=done(o.c)?'✓':''}
+      g+=`<g class="cell"${o?` data-msel="${esc(o.c)}" role="button" tabindex="0" aria-label="${esc(o.c)} ${esc(o.sp)}"`:''}><rect x="${x+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" rx="3" fill="${fill}" stroke="${st}" stroke-width="${sw}" opacity="${o?1:.55}"/>${lab?`<text x="${x+cw/2}" y="${y+ch/2+4}" text-anchor="middle" font-size="11" fill="#fff" font-weight="900">${lab}</text>`:''}</g>`}});
+  const svg=`<svg class="map" viewBox="0 0 356 ${top+16*ch+28}" aria-label="東ホールの配置図">${g}<text x="178" y="${top+16*ch+20}" text-anchor="middle" font-size="11" fill="var(--mute)">▲ 入口・東ホール（サンプル配置）</text></svg>`;
+  const o=A.find(x=>x.c===S.msel);
+  const sel=o?`<div class="sel"><b style="font-size:17px">${esc(o.c)}</b>　<span class="note">${esc(o.sp)}</span><br><small class="note">${o.nw?'新刊：'+esc(o.nw)+'　':''}${bonusOn(o.c)?'特典：'+esc(bonusName(o.c)):'スタンプのみ'}</small>
+    <div class="row" style="margin-top:8px">${done(o.c)?'<button class="ghost" disabled>チェックイン済み</button>':`<button class="btn" data-ci="${esc(o.c)}">スペースのQRを読む</button>`}<button class="own" data-fol="${esc(o.c)}" aria-pressed="${S.follow.includes(o.c)}" style="flex:0 0 auto">${S.follow.includes(o.c)?'フォロー中':'フォロー'}</button></div></div>`:'<p class="note" style="margin-top:10px">色のついたスペースを押すと、サークルの情報が出ます。</p>';
+  return `<h2>会場マップ</h2>${hereBox()}
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><b>東ホール制覇</b><span><b style="font-size:20px">${n}</b> / ${A.length}</span></div>
+  <div class="prog"><div style="width:${A.length?n/A.length*100:0}%"></div></div>
+  <small class="note">${n>=A.length?'制覇しました！記念バッジ獲得':`あと${A.length-n}スペースで制覇。5スペースごとに記念バッジ`}</small>
+  <div class="lg"><span><i style="background:var(--teal)"></i>SHIORI参加</span><span><i style="background:var(--red)"></i>チェックイン済み</span><span><i style="border:2px solid #f4c542"></i>フォロー中</span><span><i style="background:var(--line)"></i>未参加</span></div>
+  ${svg}${sel}
+  <p class="note" style="margin-top:12px">位置情報は「会場の中にいるか」の確認だけに使います。屋内のGPSは数十mずれるので、どのスペースにいるかは、スペースに置いた30秒ごとに変わるQRで確かめます。</p>`;
+}
+function vLib(){
+  if(S.reading)return vRead();
+  const ci=S.checkins.filter(x=>x.e==='e1');
+  const slots=Array.from({length:8},(_,i)=>ci[i]?`<div class="stamp on">${esc(ci[i].c)}</div>`:`<div class="stamp">${i===3?'4つで<br>記念バッジ':'・'}</div>`).join('');
+  const bons=ci.filter(x=>bonusOn(x.c));
+  const cs=[...new Set(S.paper.map(p=>p.c))].filter(c=>S.follow.includes(c)||S.checkins.some(x=>x.c===c)||S.paper.some(p=>p.c===c&&S.ownP.includes(p.id)));
+  return `<h2>本棚</h2>
+  <h3>スタンプ帳（${esc(EV.name)}）</h3><div class="stamps">${slots}</div>
+  ${ci.length>=4?'<p class="note" style="color:var(--red);font-weight:700">記念バッジ「冬の4スペース巡り」を獲得しました</p>':''}
+  <h3>特典イラスト（${bons.length}）</h3>
+  ${bons.length?`<div class="bon">${bons.map(x=>`<div>${art(x.c,bonusName(x.c))}<small>${esc(x.c)}「${esc(bonusName(x.c))}」</small></div>`).join('')}</div><p class="note">特典もアプリの中だけで表示し、スクショは黒塗りになります。</p>`:'<p class="note">「会場」でスペースにチェックインするともらえます。</p>'}
+  <h3>電子版</h3>
+  ${S.lib.length?`<div class="grid">${S.lib.map(id=>{const w=byId(id);return w?`<button class="work" data-read="${esc(id)}">${cover(w)}<div class="meta"><strong>${esc(w.title)}</strong>${esc(w.circle)}</div></button>`:''}).join('')}</div>`:'<p class="note">「会場」でチケットを読み取ると入ります。</p>'}
+  <h3>紙の本の収集状況</h3>
+  ${cs.length?cs.map(c=>{const ps=S.paper.filter(p=>p.c===c),own=ps.filter(p=>S.ownP.includes(p.id)).length;return `<div class="q"><b>${esc(c)}</b> <span class="note">${own} / ${ps.length}冊</span><div class="prog"><div style="width:${own/ps.length*100}%"></div></div>${ps.map(p=>`<div class="row" style="justify-content:space-between;margin-top:6px"><span style="flex:1">${esc(p.t)} <small class="note">${p.y}年・${yen(p.pr)}${p.bundle?'・電子チケット付き':''}</small></span><button class="own" style="flex:0 0 auto" data-own="${esc(p.id)}" aria-pressed="${S.ownP.includes(p.id)}">${S.ownP.includes(p.id)?'持ってる':'持ってない'}</button></div>`).join('')}</div>`}).join(''):'<p class="note">フォローやチェックインをしたサークルの既刊がここに並びます。</p>'}`;
+}
+
+function panel(w,p){
+  const k=p%3;
+  const sh=[`<rect x="20" y="20" width="260" height="150" rx="6" fill="${w.c[0]}"/><circle cx="210" cy="80" r="34" fill="${w.c[1]}"/><rect x="20" y="185" width="125" height="180" rx="6" fill="#eee"/><rect x="155" y="185" width="125" height="180" rx="6" fill="${w.c[1]}" opacity=".5"/>`,
+  `<rect x="20" y="20" width="125" height="200" rx="6" fill="#eee"/><rect x="155" y="20" width="125" height="200" rx="6" fill="${w.c[0]}" opacity=".85"/><rect x="20" y="230" width="260" height="135" rx="6" fill="${w.c[1]}" opacity=".6"/><ellipse cx="90" cy="300" rx="40" ry="26" fill="#fff"/>`,
+  `<rect x="20" y="20" width="260" height="345" rx="6" fill="${w.c[1]}" opacity=".35"/><circle cx="150" cy="170" r="80" fill="${w.c[0]}"/><rect x="60" y="290" width="180" height="40" rx="20" fill="#fff"/>`][k];
+  return `<svg viewBox="0 0 300 385" width="100%" height="100%" aria-label="${p+1}ページ目">${sh}<text x="150" y="378" text-anchor="middle" font-size="10" fill="#999">${p+1} / ${w.pages}</text></svg>`;
+}
+
+function vRead(){
+  const w=byId(S.reading);
+  if(!w){S.reading=null;return vLib();}
+  if(S.web)return `<h2>${esc(w.title)}</h2><div class="stat"><b>Web版では読めません</b><p style="margin:6px 0 0">ブラウザではスクショを止められないため、作品はアプリでだけ表示します。</p></div><button class="btn" style="margin-top:12px" id="toApp">アプリで開く</button><button class="ghost" style="margin-top:8px;width:100%" id="back">本棚に戻る</button>`;
+  const u=esc(S.uid);
+  return `<div class="row" style="margin-bottom:10px"><button class="ghost" id="back" style="flex:0 0 auto">← 本棚</button><b style="text-align:right">${esc(w.title)}</b></div>
+  <div class="reader"><div class="page">${IMG[w.id]?`<img src="${IMG[w.id][S.pg%IMG[w.id].length]}" alt="${S.pg+1}ページ目" style="width:100%;height:100%;object-fit:contain;display:block">`:panel(w,S.pg)}<div class="wm">${u}  ${u}\n${u}  ${u}\n${u}  ${u}</div><div class="black" id="black">保護されたコンテンツです<br>スクリーンショットは黒く保存されます</div></div>
+  <div class="rbar"><button id="prev" aria-label="前のページ">‹</button><button id="shot">スクショを試す</button><button id="next" aria-label="次のページ">›</button></div></div>
+  <p class="note">薄い文字はあなたの購入者ID（${u}）です。別のカメラで撮られて流出しても、誰の端末からか分かります。</p>`;
+}
+
+function fmt(d){const [y,m,dd]=d.split('-').map(Number);const wd='日月火水木金土'[new Date(y,m-1,dd).getDay()];return {y,m,d:dd,wd}}
+function vCal(){
+  const rows=EVENTS.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>{
+    let js=S.joins.filter(j=>j.e===e.id);
+    if(S.onlyF)js=js.filter(j=>S.follow.includes(j.c)||j.c===MYCIRCLE);
+    return {e,js};
+  }).filter(r=>!S.onlyF||r.js.length);
+  let mon='';
+  const body=rows.map(({e,js})=>{const f=fmt(e.d);const mh=`${f.y}年${f.m}月`;const h=mh!==mon?`<h4>${mh}</h4>`:'';mon=mh;
+    return h+`<div class="evr"><div class="d"><b>${f.d}</b><span>${f.wd}曜</span></div><div><b>${esc(e.name)}</b><br><small class="note">${esc(e.place)}</small><div>${js.map(j=>`<span class="chip ${S.follow.includes(j.c)?'f':''}">${esc(j.c)} ${esc(j.sp)}${j.nw?` <span class="${S.follow.includes(j.c)?'':'new'}">新刊『${esc(j.nw)}』</span>`:''}</span>`).join('')||'<small class="note">フォロー中の参加はありません</small>'}</div></div></div>`}).join('');
+  return `<h2>活動カレンダー</h2>
+  <div class="sub"><button id="cf-all" aria-pressed="${!S.onlyF}">すべて</button><button id="cf-f" aria-pressed="${S.onlyF}">フォロー中のみ</button><button id="ics">自分のカレンダーに追加</button></div>
+  <div class="cal">${body||'<div class="empty">予定はありません。</div>'}</div>
+  <h3>サークルをフォロー</h3>
+  <ul class="list sublist">${circles().map(c=>{const on=S.follow.includes(c);return `<li><span>${esc(c)}<br><small class="note">${S.joins.filter(j=>j.c===c).length}件の参加予定</small></span><button class="${on?'ghost':'btn'}" style="width:auto" data-fol="${esc(c)}">${on?'フォロー中':'フォロー'}</button></li>`}).join('')}</ul>
+  <p class="note">フォローすると、参加イベントや新刊の予定が出たときに通知します（本物の想定）。</p>`;
+}
+
+function vCircle(){
+  const tabs=[['post','投稿'],['tix','チケット'],['paper','紙の本'],['perk','特典'],['plan','予定'],['sales','引き換え']];
+  return `<h2>${esc(MYCIRCLE)} の管理</h2><div class="sub">${tabs.map(([k,l])=>`<button data-ctab="${k}" aria-pressed="${S.ctab===k}">${l}</button>`).join('')}</div>`+
+    ({post:vPost,tix:vTix,paper:vPaper,perk:vPerk,plan:vPlan,sales:vSales}[S.ctab]||vPost)();
+}
+function myWorks(){return all().filter(w=>w.circle===MYCIRCLE)}
+function vPost(){
+  return `<form id="addF">
+    <label for="nf">原稿ページ（画像を複数選べます）</label><input id="nf" type="file" accept="image/*" multiple style="padding:8px">
+    <div class="thumbs" id="thumbs"></div>
+    <label for="nt">タイトル</label><input id="nt" required maxlength="30" placeholder="例 冬の天文台">
+    <div class="row"><div><label for="np">頒布価格（円）</label><input id="np" type="number" min="0" step="100" value="500"></div><div><label for="ns">スペース</label><input id="ns" value="東A-12a"></div></div>
+    <label for="nk">原作</label><select id="nk"><option>オリジナル</option><option>二次創作（ガイドライン確認済み）</option></select>
+    <label for="na">年齢区分</label><select id="na"><option>全年齢</option><option>成人向け</option></select>
+    <button class="btn" style="margin-top:12px">登録する</button>
+  </form>
+  <p class="note">オリジナル・全年齢はすぐ使えます。二次創作と成人向けは運営の確認待ちになります。原稿画像はこの画面を閉じると消えます。</p>
+  <h3>登録した作品</h3>
+  ${S.mine.length?`<ul class="list">${S.mine.map(w=>`<li><span>${esc(w.title)}<br><small class="note">${esc(w.kind)}・${esc(w.age)}・${IMG[w.id]?IMG[w.id].length+'ページ':'サンプル原稿'}</small></span><span class="st">${w.st==='live'?'公開中':w.st==='review'?'確認待ち':'見送り'}</span></li>`).join('')}</ul>`:'<p class="note">まだありません。</p>'}`;
+}
+function vTix(){
+  const ws=myWorks().filter(w=>(w.st||'live')==='live');
+  const mine=S.tickets.filter(t=>byId(t.w)?.circle===MYCIRCLE);
+  const last=mine[mine.length-1];
+  return `<form id="tixF">
+    <label for="tw">作品</label><select id="tw">${ws.map(w=>`<option value="${esc(w.id)}">${esc(w.title)}</option>`).join('')}</select>
+    <div class="row"><div><label for="tn">枚数</label><select id="tn"><option>10</option><option selected>50</option><option>100</option></select></div>
+    <div><label for="td">形</label><select id="td"><option>イラストカード</option><option>ポストカード</option><option>QRのみ</option></select></div></div>
+    <button class="btn" style="margin-top:12px">チケットを発行</button>
+  </form>
+  <p class="note">1枚ごとに別のコードを作ります。会場で代金を受け取ったら1枚渡します。印刷は自分で行うか、提携印刷所に頼む想定です。</p>
+  ${last?`<h3>見本</h3>${ticket(last,false)}`:''}
+  <h3>発行状況</h3>
+  <ul class="list">${ws.map(w=>{const t=mine.filter(x=>x.w===w.id);return `<li><span>${esc(w.title)}</span><b>${t.filter(x=>x.used).length} / ${t.length}枚 引き換え</b></li>`}).join('')}</ul>
+  <button class="ghost" style="width:100%;margin-top:10px" id="codes">印刷用コード一覧をコピー</button>`;
+}
+const fans=p=>12+hash(p.id)%40+(S.ownP.includes(p.id)?1:0);
+function vPaper(){
+  const ps=S.paper.filter(p=>p.c===MYCIRCLE);
+  return `<form id="paperF">
+    <label for="pt">紙の本のタイトル</label><input id="pt" required maxlength="30" placeholder="例 猫と始発">
+    <div class="row"><div><label for="py">発行年</label><input id="py" type="number" value="2026"></div><div><label for="pp">価格（円）</label><input id="pp" type="number" value="500" step="100"></div></div>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink)"><input type="checkbox" id="pb" style="width:22px;min-height:22px"> 紙の本に電子版チケットを同梱する</label>
+    <button class="btn" style="margin-top:12px">紙の本を登録</button>
+  </form>
+  <p class="note">登録した既刊はファンの本棚に並び、「持ってる」で収集状況を記録できます。</p>
+  <h3>既刊と持っているファン（サンプル）</h3>
+  <ul class="list">${ps.map(p=>`<li><span>${esc(p.t)}<br><small class="note">${p.y}年・${yen(p.pr)}${p.bundle?'・電子チケット同梱':''}</small></span><b>${fans(p)}人</b></li>`).join('')}</ul>
+  <p class="note">個人は特定せず、人数だけを表示します。</p>`;
+}
+function vPerk(){
+  const n=S.checkins.filter(x=>x.c===MYCIRCLE).length;
+  return `<div class="ciq"><b>スペースに置くチェックインQR</b><div id="ciQR"></div><span class="note" id="ciT"></span><span class="note">30秒ごとに変わるので、写真で回しても使えません。</span></div>
+  <div class="kpi" style="margin-top:12px"><div><span class="note">今日のチェックイン</span><b>${n+37}人</b></div><div><span class="note">うちフォロワー</span><b>${Math.round((n+37)*.6)}人</b></div></div>
+  <p class="note">人数はサンプルです。</p>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink)"><input type="checkbox" id="bo" ${S.bonusOn?'checked':''} style="width:22px;min-height:22px"> チェックインした人に特典イラストを渡す</label>
+  <label for="ba">特典イラスト</label><select id="ba">${BON.map((b,i)=>`<option value="${i}" ${i===S.bonusArt?'selected':''}>${esc(b)}</option>`).join('')}</select>
+  <div class="bon" style="margin-top:10px;grid-template-columns:minmax(0,1fr)"><div>${art(MYCIRCLE,BON[S.bonusArt])}<small>見本「${esc(BON[S.bonusArt])}」</small></div></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--ink)"><input type="checkbox" id="cp" ${S.ciPause?'checked':''} style="width:22px;min-height:22px"> 混雑しているのでチェックインを一時停止する</label>
+  <p class="note">列が伸びすぎたら止められます。大型即売会の混雑対策です。</p>`;
+}
+function tickQR(){const el=$('ciQR');if(!el)return;const slot=Math.floor(Date.now()/30000);const code=MYCIRCLE+slot;if(el.dataset.s!==String(slot)){el.innerHTML=qr(code).replace('class="qr"','class="qr" style="width:140px;height:140px"');el.dataset.s=slot;}$('ciT').textContent=S.ciPause?'一時停止中':`あと${30-Math.floor(Date.now()/1000)%30}秒で切り替わります`;}
+setInterval(tickQR,1000);
+function vPlan(){
+  const mine=S.joins.filter(j=>j.c===MYCIRCLE);
+  return `<form id="planF">
+    <label for="pe">参加するイベント</label><select id="pe">${EVENTS.map(e=>`<option value="${e.id}">${esc(e.d)} ${esc(e.name)}</option>`).join('')}</select>
+    <div class="row"><div><label for="psp">スペース</label><input id="psp" placeholder="未定なら空欄"></div><div><label for="pnw">新刊</label><input id="pnw" placeholder="なしなら空欄"></div></div>
+    <button class="btn" style="margin-top:12px">カレンダーに載せる</button>
+  </form>
+  <p class="note">登録するとフォロワーのカレンダーに表示されます。</p>
+  <h3>参加予定</h3>
+  <ul class="list">${mine.map(j=>{const e=EVENTS.find(x=>x.id===j.e);return `<li><span>${esc(e?.name)}<br><small class="note">${esc(e?.d)}・${esc(j.sp||'スペース未定')}${j.nw?'・新刊『'+esc(j.nw)+'』':''}</small></span></li>`}).join('')}</ul>`;
+}
+function vSales(){
+  const ws=myWorks();
+  const rows=ws.map(w=>{const n=S.tickets.filter(t=>t.w===w.id&&t.used).length;return {w,n,amt:n*w.price}});
+  const tot=rows.reduce((a,r)=>a+r.amt,0);
+  return `<div class="stat"><span class="note">電子版の引き換え（このイベント）</span><div class="big">${rows.reduce((a,r)=>a+r.n,0)}枚</div><span class="note">頒布価格で換算 ${yen(tot)}。代金はスペースで直接受け取るので、決済手数料も振込もありません。</span></div>
+  <h3>作品ごと</h3>
+  <ul class="list">${rows.map(r=>`<li><span>${esc(r.w.title)}<br><small class="note">${r.n}枚・${yen(r.w.price)}</small></span><b>${yen(r.amt)}</b></li>`).join('')}</ul>
+  <button class="ghost" style="width:100%;margin-top:10px" id="csv">確定申告用CSVをコピー</button>
+  <h3>料金（案）</h3>
+  <p class="note" style="margin:0">チケット発行は1イベント100枚まで無料。以降は1枚あたりの発行料、または印刷所との提携で収益化する想定です。</p>`;
+}
+function vAdmin(){
+  const used=S.tickets.filter(t=>t.used).length;
+  const rq=S.mine.filter(w=>w.st==='review');
+  return `<h2>運営の管理画面</h2>
+  <div class="kpi"><div><span class="note">発行チケット</span><b>${S.tickets.length}</b></div><div><span class="note">引き換え済み</span><b>${used}</b></div><div><span class="note">公開中の作品</span><b>${live().length}</b></div><div><span class="note">スクショ検知</span><b>${S.shots.length}件</b></div><div><span class="note">チェックイン</span><b>${S.checkins.length}</b></div><div><span class="note">紙の本の登録</span><b>${S.paper.length}冊</b></div></div>
+  <h3>作品の確認待ち（${rq.length}）</h3>
+  ${rq.length?rq.map(w=>`<div class="q"><b>${esc(w.title)}</b><br><small class="note">${esc(w.circle)}・${esc(w.kind)}・${esc(w.age)}</small><div class="row"><button class="btn" data-ok="${esc(w.id)}">公開する</button><button class="ghost" data-ng="${esc(w.id)}">見送る</button></div></div>`).join(''):'<p class="note">確認待ちはありません。二次創作か成人向けの作品を登録すると、ここに並びます。</p>'}
+  <h3>権利者からの申し立て</h3>
+  ${S.tk.map(r=>{const w=byId(r.w);return `<div class="q"><b>${esc(w?.title)}</b>（${esc(w?.circle)}）<br><small class="note">${esc(r.from)}：${esc(r.why)}</small><div class="st" style="margin-top:4px">${esc(r.st)}</div>${r.st==='未対応'?`<div class="row"><button class="btn" data-down="${esc(r.id)}">作品を取り下げる</button><button class="ghost" data-keep="${esc(r.id)}">根拠なしで却下</button></div>`:''}</div>`}).join('')}
+  <h3>スクショ検知ログ</h3>
+  ${S.shots.length?`<ul class="list">${S.shots.slice(0,8).map(x=>`<li><span>${esc(x.u)}<br><small class="note">${esc(x.t)}</small></span><small class="note">${esc(x.at)}</small></li>`).join('')}</ul>`:'<p class="note">まだありません。</p>'}`;
+}
+
+function render(){
+  head();
+  $('screen').innerHTML=({buy:vBuy,map:vMap,lib:vLib,cal:vCal,circle:vCircle,admin:vAdmin}[S.tab]||vBuy)();
+  tickQR();
+  save();
+}
+const copy=(txt,ok)=>navigator.clipboard.writeText(txt).then(()=>toast(ok),()=>toast('コピーできませんでした'));
+
+$('screen').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.scan)redeem(d.scan);
+  else if(d.ci)checkin(d.ci);
+  else if(b.id==='fakeHere'){S.here={how:'デモ',at:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})};toast('会場にチェックインしました（デモ）');render();}
+  else if(b.id==='leave'){S.here=null;render();}
+  else if(b.id==='gps'){if(!navigator.geolocation)return toast('この端末では位置情報を使えません。「デモ」で試せます');toast('位置情報を確認しています…');
+    navigator.geolocation.getCurrentPosition(p=>{const m=dist(p.coords.latitude,p.coords.longitude,VENUE.lat,VENUE.lng);
+      if(m<=VENUE.r){S.here={how:`GPS（誤差±${Math.round(p.coords.accuracy)}m）`,at:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})};toast('会場の中にいることを確認しました');render();}
+      else toast(`会場から約${(m/1000).toFixed(1)}km離れています。「デモ」で試せます`);},
+      ()=>toast('位置情報を取得できませんでした。「デモ」で試せます'),{enableHighAccuracy:true,timeout:10000,maximumAge:30000});}
+  else if(d.own){const id=d.own;S.ownP=S.ownP.includes(id)?S.ownP.filter(x=>x!==id):S.ownP.concat(id);render();}
+  else if(b.id==='redeem')redeem($('code').value);
+  else if(d.read){S.reading=d.read;S.pg=0;render();}
+  else if(b.id==='back'){S.reading=null;render();}
+  else if(b.id==='toApp'){S.web=false;render();}
+  else if(b.id==='prev'||b.id==='next'){const w=byId(S.reading);S.pg=(S.pg+(b.id==='next'?1:w.pages-1))%w.pages;render();}
+  else if(b.id==='shot'){const k=$('black');k.classList.add('on');setTimeout(()=>k.classList.remove('on'),1800);S.shots.unshift({u:S.uid,t:byId(S.reading).title,at:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})});save();toast('撮影を検知：画像は黒になり、運営のログに残ります');}
+  else if(d.fol){const c=d.fol;S.follow=S.follow.includes(c)?S.follow.filter(x=>x!==c):S.follow.concat(c);render();}
+  else if(b.id==='cf-all'||b.id==='cf-f'){S.onlyF=b.id==='cf-f';render();}
+  else if(b.id==='ics'){const z=s=>s.replace(/-/g,'');const ev=EVENTS.filter(e=>S.joins.some(j=>j.e===e.id&&(S.follow.includes(j.c)||j.c===MYCIRCLE)));
+    copy(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//shiori//demo//JA',...ev.flatMap(e=>['BEGIN:VEVENT','UID:'+e.id+'@shiori','DTSTART;VALUE=DATE:'+z(e.d),'SUMMARY:'+e.name,'LOCATION:'+e.place,'END:VEVENT']),'END:VCALENDAR'].join('\r\n'),'カレンダー用データ（iCal）をコピーしました');}
+  else if(d.ctab){S.ctab=d.ctab;render();}
+  else if(b.id==='codes'){const t=S.tickets.filter(x=>byId(x.w)?.circle===MYCIRCLE);copy('作品,形,コード,使用済み\n'+t.map(x=>[byId(x.w).title,x.design,x.code,x.used?'はい':'いいえ'].join(',')).join('\n'),'コード一覧をコピーしました');}
+  else if(b.id==='csv'){const r=myWorks().map(w=>{const n=S.tickets.filter(t=>t.w===w.id&&t.used).length;return [EV.name,w.title,n,w.price,n*w.price].join(',')});copy('イベント,作品,引き換え枚数,頒布価格,金額\n'+r.join('\n'),'CSVをコピーしました');}
+  else if(d.ok||d.ng){const w=byId(d.ok||d.ng);w.st=d.ok?'live':'rejected';toast(`「${w.title}」を${d.ok?'公開しました':'見送りました'}`);render();}
+  else if(d.down||d.keep){const r=S.tk.find(x=>x.id===(d.down||d.keep));if(d.down){r.st='取り下げ済み';S.down.push(r.w);}else r.st='却下（掲載継続）';toast('申し立てを処理しました');render();}
+});
+const mpick=e=>{const g=e.target.closest('[data-msel]');if(!g)return false;S.msel=S.msel===g.dataset.msel?null:g.dataset.msel;render();return true};
+$('screen').addEventListener('click',mpick);
+$('screen').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-msel]')){e.preventDefault();mpick(e)}});
+let pend=[];
+$('screen').addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='bo'){S.bonusOn=e.target.checked;render();return;}
+  if(id==='ba'){S.bonusArt=+e.target.value;render();return;}
+  if(id==='cp'){S.ciPause=e.target.checked;render();toast(S.ciPause?'チェックインを一時停止しました':'チェックインを再開しました');return;}
+  if(id!=='nf')return;pend=[];const fs=[...e.target.files].slice(0,20);
+  Promise.all(fs.map(f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/im.height),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(f)}))).then(a=>{pend=a.filter(Boolean);const t=$('thumbs');if(t)t.innerHTML=pend.map((u,i)=>`<img src="${u}" alt="${i+1}ページ目">`).join('');});
+});
+$('screen').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+  if(id==='addF'){const t=$('nt').value.trim();if(!t)return;
+    const pal=[['#4a3b8f','#ffb347'],['#225c3c','#e8452c'],['#7a1f3d','#7fd1c7']][S.mine.length%3];
+    const kind=$('nk').value.startsWith('二次')?'二次創作':'オリジナル',age=$('na').value,st=kind==='オリジナル'&&age==='全年齢'?'live':'review';
+    const wid='m'+Date.now();if(pend.length)IMG[wid]=pend;
+    S.mine.push({id:wid,sp:$('ns').value.trim()||'東A-12a',circle:MYCIRCLE,title:t,price:Math.max(0,+$('np').value||0),pages:pend.length||6,c:pal,kind,age,st});pend=[];
+    toast(st==='live'?`「${t}」を登録しました。次はチケットを発行します`:`「${t}」は運営の確認待ちです`);if(st==='live')S.ctab='tix';render();}
+  else if(id==='tixF'){const w=byId($('tw').value);if(!w)return toast('先に作品を登録してください');const n=+$('tn').value,des=$('td').value;
+    const pre=(w.sp.replace(/[^A-Za-z0-9]/g,'').slice(-4)||'TKT').toUpperCase();const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for(let i=0;i<n;i++){let c;do{c=pre+'-'+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('')}while(S.tickets.some(x=>x.code===c));S.tickets.push({code:c,w:w.id,design:des,used:false,mine:i>0})}
+    toast(`${n}枚発行しました。1枚を「会場」の手元のチケットに入れました`);render();}
+  else if(id==='paperF'){const t=$('pt').value.trim();if(!t)return;S.paper.push({id:'p'+Date.now(),c:MYCIRCLE,t,y:+$('py').value||2026,pr:+$('pp').value||0,bundle:$('pb').checked});toast(`「${t}」を登録しました。ファンの本棚の収集状況に並びます`);render();}
+  else if(id==='planF'){S.joins.push({c:MYCIRCLE,e:$('pe').value,sp:$('psp').value.trim(),nw:$('pnw').value.trim()});toast('カレンダーに載せました');render();}
+});
+['buy','map','lib','cal','circle','admin'].forEach(k=>$('t-'+k).addEventListener('click',()=>{S.tab=k;if(k!=='lib')S.reading=null;render();}));
+$('e-app').addEventListener('click',()=>{S.web=false;render();});
+$('e-web').addEventListener('click',()=>{S.web=true;render();});
+$('reset').addEventListener('click',()=>{S=blank();render();toast('最初の状態に戻しました');});
+if(location.pathname.endsWith('app.html')||document.referrer.includes('index.html'))$('backLink').hidden=false;
+render();
+}
+</script>
+</body>
+</html>

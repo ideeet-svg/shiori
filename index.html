@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHIORI（しおり）</title>
+<meta name="description" content="同人誌即売会のスペースで受け取るチケットでだけ読める電子版。読むのはアプリの中だけで、スクショは黒塗り。サークルの活動はカレンダーで。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#141317);--card:light-dark(#fff,#1f1d24);--ink:light-dark(#17161b,#f3f1ec);--mute:light-dark(#5f5c66,#aeabb5);--line:light-dark(#e6e1d8,#34313b);--red:#e8452c;--teal:light-dark(#0f6d68,#4fc2b9);--soft:light-dark(#fde9e4,#3a1f1a)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+a{color:inherit}
+img,svg{max-width:100%}
+.in{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+nav b{font-size:20px;font-weight:900;margin-right:auto}
+nav a{text-decoration:none;font-size:15px}
+nav .cta{background:var(--red);color:#fff;padding:8px 16px;border-radius:99px;font-weight:700}
+@media(max-width:640px){nav .hide{display:none}}
+.hero{background:var(--red);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-block:56px}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.1;margin:0 0 18px;font-weight:900}
+.hero p{font-size:18px;max-width:34em;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.w{background:#fff;color:#b4321d}.o{border:2px solid #fff;color:#fff}
+.r{background:var(--red);color:#fff}
+section{padding-block:72px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.15;margin:0 0 14px;font-weight:900}
+.lead{color:var(--mute);max-width:40em;margin:0 0 34px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0;counter-reset:s}
+@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;font-weight:900;margin-bottom:12px}
+.steps b{display:block;font-size:19px;margin-bottom:4px}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}
+.three h3{font-size:22px;margin:0 0 10px}
+.three ul{margin:0;padding-left:1.2em}
+.three li{margin-bottom:6px}
+.who{display:inline-block;font-size:14px;font-weight:700;color:var(--teal);margin-bottom:4px}
+.price{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;align-items:start}
+@media(max-width:820px){.price{grid-template-columns:minmax(0,1fr)}}
+.zero{background:var(--soft);border-radius:24px;padding:32px}
+.zero .big{font-size:clamp(64px,10vw,104px);font-weight:900;line-height:1;color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:14px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:38%;font-weight:700}
+.note{font-size:14px;color:var(--mute)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{font-weight:700;cursor:pointer;font-size:18px}
+details p{margin:10px 0 0;color:var(--mute)}
+.join{background:var(--ink);color:var(--bg)}
+.join .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:820px){.join .in{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:12px}
+label{font-size:14px}
+input,select{width:100%;min-height:48px;border-radius:12px;border:1px solid #777;padding:0 14px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#msg{min-height:1.5em;font-weight:700}
+footer{padding-block:32px;font-size:14px;color:var(--mute)}
+footer .in{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ideeet-svg.github.io/shiori/">
+<meta property="og:title" content="SHIORI（しおり）｜スペースで受け取る同人誌の電子版">
+<meta property="og:description" content="即売会のスペースで手渡すQR付きカードでだけ受け取れて、アプリの外に持ち出せない同人誌の電子版。最初の10サークルを募集中です。">
+<meta property="og:image" content="https://ideeet-svg.github.io/shiori/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<nav><div class="in"><b>SHIORI</b><a class="hide" href="#how">しくみ</a><a class="hide" href="#for">使う人</a><a class="hide" href="#fan">ファン特典</a><a class="hide" href="#cal">カレンダー</a><a class="hide" href="#price">料金</a><a class="hide" href="#faq">質問</a><a href="app.html">デモ</a><a class="cta" href="#join">応募</a></div></nav>
+
+<header class="hero"><div class="in">
+  <div>
+    <h1>並んで受け取る、<br>持ち出せない同人誌</h1>
+    <p>電子版はアプリでは売りません。サークルのスペースに並んで代金を払い、QR付きのイラストカードやポストカードを受け取った人だけが読めます。読めるのはアプリの中だけ。透かし入りで、スクショは黒く保存されます。</p>
+    <div class="btns"><a class="btn w" href="app.html">デモを触る</a><a class="btn o" href="https://forms.gle/dwYHxE6bGfxdUYyz8" target="_blank" rel="noopener">サークルとして応募</a></div>
+  </div>
+  <svg viewBox="0 0 420 380" role="img" aria-label="即売会のスペースと、電子版を表示したスマートフォンのイラスト">
+    <ellipse cx="210" cy="350" rx="190" ry="18" fill="#000" opacity=".15"/>
+    <rect x="20" y="210" width="380" height="130" rx="10" fill="#fff" opacity=".95"/>
+    <rect x="20" y="210" width="380" height="26" rx="10" fill="#f4c542"/>
+    <text x="40" y="228" font-size="14" font-weight="700" fill="#5a3d00">A-12 ねむり堂</text>
+    <rect x="50" y="250" width="64" height="84" rx="4" fill="#2b3a67"/><circle cx="98" cy="268" r="14" fill="#e8452c"/>
+    <rect x="124" y="250" width="64" height="84" rx="4" fill="#0f6d68"/><circle cx="170" cy="300" r="16" fill="#f4c542"/>
+    <rect x="300" y="248" width="70" height="70" rx="6" fill="#17161b"/>
+    <g fill="#fff"><rect x="308" y="256" width="18" height="18"/><rect x="344" y="256" width="18" height="18"/><rect x="308" y="292" width="18" height="18"/><rect x="334" y="284" width="8" height="8"/><rect x="348" y="298" width="10" height="10"/></g>
+    <text x="335" y="334" text-anchor="middle" font-size="11" font-weight="700" fill="#17161b">電子版チケット</text>
+    <g transform="rotate(-8 250 130)">
+      <rect x="180" y="10" width="150" height="290" rx="22" fill="#17161b"/>
+      <rect x="190" y="26" width="130" height="258" rx="12" fill="#fff"/>
+      <rect x="200" y="40" width="110" height="80" rx="4" fill="#2b3a67"/><circle cx="282" cy="72" r="18" fill="#e8452c"/>
+      <rect x="200" y="128" width="52" height="96" rx="4" fill="#e9e4dc"/><rect x="258" y="128" width="52" height="96" rx="4" fill="#f4b3a6"/>
+      <g fill="#000" opacity=".1" font-size="10" font-weight="900"><text x="204" y="160" transform="rotate(-24 255 170)">U-7KQ2M  U-7KQ2M</text><text x="204" y="200" transform="rotate(-24 255 200)">U-7KQ2M  U-7KQ2M</text></g>
+      <rect x="200" y="236" width="110" height="34" rx="17" fill="#e8452c"/><text x="255" y="258" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">受け取り済み</text>
+    </g>
+  </svg>
+</div></header>
+
+<section id="how"><div class="in">
+  <h2>スペースでチケットを受け取って読む</h2>
+  <p class="lead">並んで、手渡しで受け取る即売会の体験はそのままに、本の重さと在庫の心配だけをなくします。大型の同人誌即売会を想定しています。</p>
+  <ol class="steps">
+    <li><b>サークルが原稿とチケットを用意</b>Webから原稿をアップロードし、1枚ごとに別のコードが入ったチケット（イラストカード・ポストカード・QRのみ）を発行して印刷します。</li>
+    <li><b>スペースで手渡し</b>代金はサークルが直接受け取り、チケットを1枚渡します。カード自体がイラスト入りの記念品になります。</li>
+    <li><b>QRを読んで本棚へ</b>1つのコードは1回だけ有効。受け取った本はずっと読めます。画面には購入者IDの透かしが入り、スクショは黒く保存されます。</li>
+  </ol>
+</div></section>
+
+<section id="fan" class="alt"><div class="in">
+  <h2>行くだけで、もらえるものがある</h2>
+  <p class="lead">スペースに置かれたQRを読んでチェックインすると、買わなくても特典がもらえます。QRは30秒ごとに変わるので、その場に来た人だけのものです。</p>
+  <div class="three">
+    <div><span class="who">チェックイン特典</span><h3>描き下ろしイラスト</h3><ul><li>サークルが用意した特典イラストが本棚に届く</li><li>アプリの中だけで表示、スクショは黒塗り</li></ul></div>
+    <div><span class="who">スタンプ帳</span><h3>巡った記録が残る</h3><ul><li>回ったスペースごとにスタンプ</li><li>数を集めるとイベントの記念バッジ</li></ul></div>
+    <div><span class="who">収集状況</span><h3>紙の本もまとめて管理</h3><ul><li>サークルが登録した既刊が並ぶ</li><li>「持ってる」で記録し、既刊の収集率が分かる</li></ul></div>
+  </div>
+</div></section>
+
+<section id="for"><div class="in">
+  <h2>関わる人それぞれの得</h2>
+  <p class="lead">作家・主催者・購入者の三者にとって、紙だけのときより楽になるように作っています。</p>
+  <div class="three">
+    <div><span class="who">サークルの方</span><h3>刷らずに、守って売る</h3><ul><li>本の印刷費・刷りすぎ・搬入搬出がなくなる（刷るのはカードだけ）</li><li>保存も転載もされにくく、AI学習用の収集も防ぎやすい</li><li>売上CSVで確定申告が楽になる</li><li>特定商取引法の表記は運営が代わりに出す</li><li>代金は手渡しなので決済手数料も振込待ちもない</li><li>参加予定と新刊をカレンダーでファンに届けられる</li><li>紙の既刊を登録すると、何人のファンが持っているか分かる</li><li>チェックイン数でスペースに来た人の数が分かる</li></ul></div>
+    <div><span class="who">主催者の方</span><h3>イベント公式の電子頒布に</h3><ul><li>会場の混雑と待機列をやわらげる</li><li>サークルの参加予定と新刊情報がカレンダーに集まる</li><li>イベント全体の流通データが見られる</li></ul></div>
+    <div><span class="who">購入者の方</span><h3>本棚が埋まらない</h3><ul><li>持ち帰りが軽い、置き場所がいらない</li><li>推しサークルの参加イベントと新刊がカレンダーで分かる</li><li>チケットのカードはイラスト入りの記念品になる</li></ul></div>
+  </div>
+</div></section>
+
+<section id="cal"><div class="in">
+  <h2>サークルの活動が、カレンダーで両側から見える</h2>
+  <p class="lead">サークルは参加イベントとスペース、新刊の予定を登録するだけ。フォローしているファンのカレンダーに並び、自分のカレンダーアプリにも追加できます。</p>
+  <div style="display:grid;gap:12px;max-width:720px">
+    <div class="steps" style="display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px"><b style="font-size:19px">12月30日　冬の同人誌即売会（サンプル）</b><br>ねむり堂 東A-12a　新刊『夜行列車と猫の話』／あおば工房 東A-15b</div>
+    <div class="steps" style="display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px"><b style="font-size:19px">1月24日　創作オンリー「ひだまり市」</b><br>あおば工房 C-08</div>
+  </div>
+  <p class="note">表示例。イベント名・日程・サークルは架空です。</p>
+</div></section>
+
+<section id="price"><div class="in price">
+  <div class="zero"><div class="big">0%</div><p style="margin:10px 0 0;font-weight:700;font-size:20px">プラットフォーム手数料</p><p class="note">正式リリース後の料率と開始時期は、決まりしだい事前に告知します。突然の変更はしません。</p></div>
+  <div>
+    <h2>料金と振込</h2>
+    <table>
+      <tr><th>プラットフォーム手数料</th><td>0%</td></tr>
+      <tr><th>代金</th><td>スペースで直接受け取り（決済手数料・振込なし）</td></tr>
+      <tr><th>チケット発行</th><td>1イベント100枚まで無料（以降は有料を予定）</td></tr>
+      <tr><th>カレンダー・フォロー</th><td>無料</td></tr>
+      <tr><th>オンライン決済を使う機能の振込</th><td>追加する場合は月1回、残高5,000円以上で自動振込</td></tr>
+    </table>
+    <p class="note">正式な条件は利用規約で定めます。</p>
+  </div>
+</div></section>
+
+<section id="faq" class="alt"><div class="in">
+  <h2>よくある質問</h2>
+  <details><summary>大きな即売会でも使えますか</summary><p>チケットはサークルが自分のスペースで頒布する物品です。参加する即売会の規約を確認したうえで使ってください。主催者との提携も進めます。</p></details>
+  <details><summary>アプリで買えないのはなぜですか</summary><p>並んで手渡しで受け取る即売会の体験を大事にするためです。電子版の価値を「その場に行った人のもの」に保ちます。</p></details>
+  <details><summary>チェックインで混雑しませんか</summary><p>チェックインは数秒で終わり、買わなくてもできます。列が伸びすぎたときは、サークルがチェックインを一時停止できます。</p></details>
+  <details><summary>紙の本はやめないといけませんか</summary><p>いいえ。紙と電子の併売や、紙が完売したあとの電子版、刷るほどではない新刊の受け皿としても使えます。</p></details>
+  <details><summary>本当にスクショできないのですか</summary><p>Androidでは撮影すると黒い画像になります。iOSでも撮影時に黒く保存される仕組みを使います。別のカメラでの撮影は防げないため、購入者IDの透かしで流出元を追えるようにしています。</p></details>
+  <details><summary>二次創作は出せますか</summary><p>原作のガイドラインで電子販売が認められている作品は出せます。登録時に確認し、運営が内容を確認してから公開します。権利者から申し立てがあれば取り下げます。</p></details>
+  <details><summary>成人向けは出せますか</summary><p>試験運用では全年齢の作品に限ります。成人向けはアプリストアの規約と年齢確認の方法が整ってから検討します。</p></details>
+  <details><summary>Webでも読めますか</summary><p>ブラウザではスクショを止められないため、Webでは購入と本棚の管理だけができます。読むのはアプリの中です。</p></details>
+</div></section>
+
+<section id="join" class="join"><div class="in">
+  <div><h2>最初の10サークルを募集しています</h2><p>試験運用は、一般向け・オリジナル作品のオンリーイベントで行います。登録作業は運営が手伝います。</p></div>
+  <div style="display:grid;gap:14px;justify-items:start">
+    <a class="btn r" href="https://forms.gle/dwYHxE6bGfxdUYyz8" target="_blank" rel="noopener">応募フォームを開く</a>
+    <p style="margin:0;font-size:15px">Googleフォームで3分ほどです。応募内容はご連絡と試験運用の案内にだけ使います。</p>
+  </div>
+</div></section>
+
+<footer><div class="in"><span>© 2026 SHIORI（しおり）</span><span>このサイトは構想段階の紹介ページです。サンプルの作品・サークル名は架空です。</span></div></footer>
+
+
+</body>
+</html>
