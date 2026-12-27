@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回り方プランナー 3日目</title>
+<meta name="claude:search" content="12月31日の即売会3日目に参加を告知している実在サークルから、目当てのサークルを並び時間と売り切れの見込みから、どの順番で回るかを計算するプランナーの試作です。サークルを登録して入場枠を選ぶと、到着・待ち・購入の時刻と、売り切れの危険があるサークルが一覧で出ます。夜空の配色の、スマホ向けの画面です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120b33;--bg2:#1d1250;--card:#241866;--ink:#f6f2ff;--mute:#b9b0dc;--line:#3a2c86;--pink:#f0338f;--vio:#8b5cf6;--cy:#3de3f5;--gold:#ffcf4a;--red:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",sans-serif;overflow-x:clip}
+header{background:radial-gradient(circle at 85% 10%,#ffcf4a66,transparent 28%),linear-gradient(135deg,#140c3a,#4a1f9e 55%,#d42a8f 85%,#ff8a5c);padding:28px 16px 30px}
+.w{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:0 0 8px;font-weight:900}
+header p{margin:0;max-width:62ch;color:#fff;opacity:.92}
+main{padding:18px 16px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);font-weight:700}
+.go{background:linear-gradient(90deg,var(--pink),var(--vio));border:0;font-weight:900;width:100%;font-size:17px}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#160e40;padding:0 10px;font-size:16px;width:100%}
+.c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);margin-bottom:8px}
+.c b{font-size:16px}.c small{color:var(--mute);font-size:13px;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:4px;vertical-align:1px}
+.t0{background:var(--red)}.t1{background:var(--pink)}.t2{background:var(--vio)}.t3{background:#4b3f8f}
+.must{color:var(--gold)}
+.x{min-height:36px;padding:0 10px;font-size:13px}
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+form.add .full{grid-column:1/-1}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border-radius:14px;padding:10px}.sum b{display:block;font-size:26px;line-height:1.1}.sum span{font-size:13px;color:var(--mute)}
+ol.tl{list-style:none;margin:0;padding:0;position:relative}
+ol.tl li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tm{font-weight:900;font-size:18px;color:var(--cy)}
+.bar{height:8px;border-radius:4px;background:#160e40;overflow:hidden;margin-top:6px;display:flex}
+.bar i{display:block;height:100%}
+.miss{opacity:.55}.miss .tm{color:var(--red);text-decoration:line-through}
+.note{font-size:13px;color:var(--mute)}
+svg.map{width:100%;height:auto;display:block;margin:10px 0}
+.why{background:#160e40;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.tl li{animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.ud{display:flex;gap:4px}.ud .x{min-width:40px;min-height:40px}
+button:disabled{opacity:.35;cursor:default}
+a{color:var(--ink);text-decoration-color:var(--cy);text-underline-offset:3px}a:hover{color:var(--cy)}
+.now{background:#160e40;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+.now .seg button{min-height:40px;font-size:14px;padding:0 10px}
+.now .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.now input[type=time]{width:auto}
+.ok{color:var(--cy)}.ng{color:var(--red)}
+.act{display:flex;gap:6px;margin-top:6px}.act .x{min-height:36px}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>12/31 3日目の回り方</h1>
+  <p>3日目の参加を公開で告知している実在サークル（成人向けは原則除外）から、並び時間と売り切れの見込みを計算して、いちばん多く買える順番を出します。自分用の非公開ページです。</p>
+</div></header>
+<main class="w">
+<div class="grid">
+<section>
+  <h2>条件</h2>
+  <h3>入場枠</h3>
+  <div class="seg" id="entry"></div>
+  <h3>目当てのサークル（<span id="cnt"></span>件）</h3>
+  <div class="seg" id="mode" style="margin-bottom:8px"></div>
+  <div id="list"></div>
+  <form class="add" id="addF">
+    <input id="fn" class="full" placeholder="サークル名" required>
+    <select id="fh"></select>
+    <input id="fs" placeholder="スペース（例 A-12a）">
+    <select id="ft"></select>
+    <select id="fp"><option value="3">最優先</option><option value="2" selected>絶対ほしい</option><option value="1">できれば</option></select>
+    <button class="full" type="submit">追加する</button>
+  </form>
+  <h3>候補（3日目の告知を確認できたサークル）</h3><div id="pool"></div><p class="note">候補は12/27時点の公開記事・まとめから拾ったものです（<a style="color:var(--cy)" href="https://kai-you.net/article/97500">KAI-YOU</a>、<a style="color:var(--cy)" href="https://posfie.com/@tehutan/p/7whrr8b">評論島の飲食ジャンルまとめ</a>、<a style="color:var(--cy)" href="https://kai-you.net/article/97534">ホロライブ関連</a>、<a style="color:var(--cy)" href="https://kai-you.net/article/97550">ぶいすぽっ！関連</a>）。規模の区分（壁・島など）は配置記号からの推定です。行く前に各サークルのXで最新の告知を確認してください。データはこの端末にだけ保存されます。</p>
+  <button id="reset" class="x" type="button">最初の組み合わせに戻す</button>
+</section>
+<section>
+  <div class="now" id="nowbox"></div>
+  <h2 id="rtitle">おすすめの順番</h2>
+  <div class="sum" id="sum"></div>
+  <svg class="map" id="map" viewBox="0 0 360 170" aria-label="ホールの位置と回る順番"></svg>
+  <ol class="tl" id="tl"></ol>
+  <div class="why" id="why"></div>
+</section>
+</div>
+<section style="margin-top:18px">
+  <h2>見込みの立て方</h2>
+  <p class="note" style="margin-top:0">並び時間は、開場直後をピークに時間とともに減っていく形で見積もっています。売り切れ時刻とホール間の移動時間は、過去の大型即売会でよく言われる目安を置いた仮の値です。実際の列はサークルの規模・新刊の部数・天候で大きく変わるので、当日の公式アカウントの告知を優先してください。</p>
+  <div id="model"></div>
+</section>
+</main>
+<script>
+{
+const TIERS=[
+  {k:0,n:'シャッター',q:90,half:80,so:150},
+  {k:1,n:'壁',q:45,half:60,so:180},
+  {k:2,n:'島・人気',q:20,half:45,so:120},
+  {k:3,n:'島',q:3,half:30,so:330}];
+const HALLS=['東1-3','東7','西1-2','南1-2'];
+const POS={'東1-3':[70,60],'東7':[70,130],'西1-2':[230,50],'南1-2':[290,125]};
+const MOVE={'東1-3|東7':8,'東1-3|西1-2':15,'東1-3|南1-2':18,'東7|西1-2':18,'東7|南1-2':20,'西1-2|南1-2':8};
+const ENTRY=[{n:'アーリー 10:30',t:630,walk:12},{n:'午前 11:00',t:660,walk:20},{n:'午後 12:30',t:750,walk:10}];
+const OPEN=630;
+const POOL=[{"n":"CUT A DASH!!（みつみ美里）","h":"東7","s":"東7 A-19a","t":1,"p":3,"src":"","memo":"男性向・成人向け2次創作など（カタログより）"},{"n": "しらたま", "h": "東1-3", "s": "東ア-65ab", "t": 1, "p": 2, "src": "https://kai-you.net/article/97500/page/3", "memo": "サークル「しらたまこ」・オリジナルビジュアルノベルのグッズなど"}, {"n": "おしおしお", "h": "西1-2", "s": "西あ-52ab", "t": 1, "p": 2, "src": "https://oshiodayo.booth.pm/", "memo": "サークル「OSHIOSHIO」・創作の新刊セットなど"}, {"n": "ケースワベ", "h": "西1-2", "s": "西め-25ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97500/page/3", "memo": "サークル「METAJAN」・ファンアートのイラスト本・アクリルスタンド"}, {"n": "深井涼介", "h": "西1-2", "s": "西め-27ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97500/page/3", "memo": "サークル「FP WORKS」・「ARMSNOTE」10周年グッズ"}, {"n": "Guchico", "h": "西1-2", "s": "西ふ-42b", "t": 2, "p": 1, "src": "https://kai-you.net/article/97500/page/3", "memo": "サークル「ラインメロン」・オリジナルのイラスト本"}, {"n": "ituca", "h": "西1-2", "s": "西す-21a", "t": 2, "p": 1, "src": "https://kai-you.net/article/97500/page/3", "memo": "サークル「五日五日五日」・創作イラスト本"}, {"n": "椎野せら", "h": "西1-2", "s": "西せ-13b", "t": 2, "p": 1, "src": "https://kai-you.net/article/97500/page/3", "memo": "サークル「Gelatin*」・オリジナルの新刊セットなど"}, {"n": "ゆいみるぱぱ", "h": "南1-2", "s": "南a-14ab", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "しぼりたてモンブラン本Vol.4"}, {"n": "アロ", "h": "東1-3", "s": "東3 ム50b", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "おりたたみとごはんMATOME"}, {"n": "カスガ バク", "h": "南1-2", "s": "南2 e-07a", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "大正浪漫の社交喫茶レシピ集"}, {"n": "ねこまや", "h": "南1-2", "s": "南2 a24b", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "孤独のちいかわ"}, {"n": "Gente dell'Ovest", "h": "南1-2", "s": "南b-06b", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "大手ビール会社の直営飲食店本"}, {"n": "胡桃もここ", "h": "南1-2", "s": "南2 d01a", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "山で食べるグルメが一番旨い3"}, {"n": "CornerAuZ", "h": "南1-2", "s": "南p01a", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "柿ピー食べ比べ2026年版 ほか"}, {"n": "和菓子note", "h": "南1-2", "s": "南2 a12a", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "自宅でも美味しくダージリンを淹れたい！"}, {"n": "CalicoBooks", "h": "南1-2", "s": "南2 c46b", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "はしれ！鉄道カレー"}, {"n": "kivi", "h": "南1-2", "s": "南1 c30a", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "ビュッフェログ3"}, {"n": "鱸（酒蒸書房）", "h": "南1-2", "s": "南2 e-01b", "t": 3, "p": 1, "src": "https://posfie.com/@tehutan/p/7whrr8b", "memo": "もっとウイスキーを楽しむ肴『香辛料編』"}, {"n": "凪白みと", "h": "西1-2", "s": "西め-54ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "ふーみ", "h": "西1-2", "s": "西め-34ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "三嶋くろね", "h": "西1-2", "s": "西め-45ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "Aちき", "h": "西1-2", "s": "西つ-07ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "Mika Pikazo", "h": "西1-2", "s": "西め-52ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "めふぃすと", "h": "西1-2", "s": "西あ-48ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "により", "h": "西1-2", "s": "西す-06ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "夜ノみつき", "h": "東1-3", "s": "東ケ-08a", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "ぽんかん⑧", "h": "西1-2", "s": "西あ-54ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "かかげ", "h": "東1-3", "s": "東ケ-07a", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "うみぼうず", "h": "西1-2", "s": "西め-29a", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}, {"n": "magako", "h": "西1-2", "s": "西あ-50ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97550", "memo": "ホロライブ・ぶいすぽっ！関連のイラストレーター"}];
+const PICK=['CUT A DASH!!（みつみ美里）','しらたま','おしおしお','ケースワベ','深井涼介','ゆいみるぱぱ','CalicoBooks','和菓子note'];
+const SAMPLE=PICK.map(n=>POOL.find(c=>c.n===n));
+const KEY='shiori-route-real-v3';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.c))S={e:2,c:SAMPLE.map(x=>({...x}))};
+const REMOVED=[ "またのんき▼", "よんかごわーくす（シカプ）", "皆村春樹", "こうましろ"];
+S.c=S.c.filter(c=>!REMOVED.includes(c.n)).map(c=>{const q=POOL.find(x=>x.n===c.n);return q?{...q,p:c.p}:c});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=c=>/^https:\/\//.test(c.src||'')?`<a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.n)}</a>`:esc(c.n);
+const hm=m=>`${Math.floor(m/60)}:${String(Math.round(m)%60).padStart(2,'0')}`;
+const mv=(a,b)=>a===b?3:MOVE[a+'|'+b]||MOVE[b+'|'+a]||15;
+// queue minutes when you join at time t
+const qAt=(c,t)=>{const T=TIERS[c.t],d=t-OPEN;const rise=d<30?1+d/30*.15:1.15*Math.pow(.5,(d-30)/T.half);return Math.max(1,T.q*Math.max(rise,.05))};
+const HALLGEO={'東1-3':[35.6296,139.7975],'東7':[35.6312,139.7990],'西1-2':[35.6302,139.7928],'南1-2':[35.6282,139.7930]};
+const nowMin=()=>{if(S.tm){const [h,m]=S.tm.split(':').map(Number);return h*60+m}const d=new Date();return d.getHours()*60+d.getMinutes()};
+const rest=()=>S.c.filter(c=>!(S.st||{})[c.n]);
+function sim(order){
+  const E=ENTRY[S.e];let t=E.t+E.walk,at=null,got=0,score=0,rows=[];
+  if(S.live){t=Math.max(nowMin(),E.t+E.walk);at=S.here||null}
+  for(const c of order){
+    const arr=t+(at?mv(at,c.h):0),w=qAt(c,arr),so=OPEN+TIERS[c.t].so;
+    const ok=arr+w<so;
+    if(ok){t=arr+w+2;got++;score+=c.p===3?40:c.p===2?10:3;at=c.h}
+    rows.push({c,arr,w,ok,end:t,so});
+  }
+  return {rows,score,end:t,got};
+}
+function perms(a){if(a.length<=1)return[a];const r=[];a.forEach((x,i)=>{for(const p of perms(a.slice(0,i).concat(a.slice(i+1))))r.push([x,...p])});return r}
+function best(){
+  const c=S.live?rest():S.c;if(!c.length)return null;
+  if(S.manual){const r=sim(c);return r}
+  let cand;
+  if(c.length<=8)cand=perms(c);
+  else{const g=[...c].sort((a,b)=>b.p-a.p||a.t-b.t);cand=[g]}
+  let b=null;for(const o of cand){const r=sim(o);if(!b||r.score>b.score||(r.score===b.score&&r.end<b.end))b=r}
+  if(!S.manual)b.rows=b.rows.filter(r=>r.ok).concat(b.rows.filter(r=>!r.ok));
+  return b;
+}
+function renderLeft(){
+  $('entry').innerHTML=ENTRY.map((e,i)=>`<button type="button" data-e="${i}" aria-pressed="${S.e===i}">${e.n}</button>`).join('');
+  $('cnt').textContent=S.c.length;
+  $('mode').innerHTML=`<button type="button" data-m="0" aria-pressed="${!S.manual}">おすすめ順で回る</button><button type="button" data-m="1" aria-pressed="${!!S.manual}">この並び順で回る</button>`;
+  $('rtitle').textContent=S.manual?'この並び順で回った場合':'おすすめの順番';
+  $('list').innerHTML=S.c.map((c,i)=>`<div class="c"><div><b>${nm(c)}</b> ${c.p>=2?`<span class="must">${c.p===3?'★★':'★'}</span>`:''}<small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}${c.memo?'・'+esc(c.memo):''}</small></div><div class="ud"><button class="x" type="button" data-up="${i}" aria-label="${esc(c.n)}を上へ" ${i?'':'disabled'}>↑</button><button class="x" type="button" data-dn="${i}" aria-label="${esc(c.n)}を下へ" ${i<S.c.length-1?'':'disabled'}>↓</button><button class="x" type="button" data-del="${i}" aria-label="${esc(c.n)}を外す">外す</button></div></div>`).join('')||'<p class="note">まだありません。下のフォームから追加してください。</p>';
+  const inn=new Set(S.c.map(c=>c.n));$('pool').innerHTML=POOL.filter(c=>!inn.has(c.n)).map(c=>`<div class="c"><div><b>${nm(c)}</b><small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}・${esc(c.memo)}</small></div><button class="x" type="button" data-pool="${esc(c.n)}">追加</button></div>`).join('')||'<p class="note">候補はすべて追加済みです。</p>';
+  $('fh').innerHTML=HALLS.map(h=>`<option>${h}</option>`).join('');
+  $('ft').innerHTML=TIERS.map(t=>`<option value="${t.k}">${t.n}</option>`).join('');
+}
+function renderRight(){
+  const b=best();
+  if(!b){$('sum').innerHTML='';$('tl').innerHTML='';$('map').innerHTML='';$('why').textContent='サークルを追加すると順番が出ます。';return}
+  const must=S.c.filter(c=>c.p>=2).length,gotMust=b.rows.filter(r=>r.ok&&r.c.p>=2).length,wait=b.rows.reduce((s,r)=>s+(r.ok?r.w:0),0);
+  $('sum').innerHTML=`<div><span>買える見込み</span><b>${b.got}/${b.rows.length}</b></div><div><span>★の確保</span><b>${gotMust}/${must}</b></div><div><span>回り終わり</span><b>${hm(b.end)}</b></div>`;
+  const mx=Math.max(...b.rows.map(r=>r.w));
+  $('tl').innerHTML=b.rows.map((r,i)=>`<li class="${r.ok?'':'miss'}"><div class="tm">${r.ok?hm(r.arr):'—'}</div><div><b>${i+1}. ${nm(r.c)}</b> ${r.c.p>=2?`<span class="must">${r.c.p===3?'★★':'★'}</span>`:''}<br><small class="note"><span class="tag t${r.c.t}">${TIERS[r.c.t].n}</span>${esc(r.c.h)} ${esc(r.c.s)}・${r.ok?`待ち約${Math.round(r.w)}分 → ${hm(r.end)}に購入`:`${S.live?"今からでは":"この入場枠では"}売り切れに間に合わない見込み（目安 ${hm(r.so)}）`}</small>${S.live?`<div class="act"><button type="button" class="x" data-got="${esc(r.c.n)}">買えた</button><button type="button" class="x" data-gone="${esc(r.c.n)}">売り切れ</button></div>`:''}<div class="bar"><i style="width:${r.w/mx*100}%;background:${r.ok?'var(--cy)':'var(--red)'}"></i></div></div></li>`).join('');
+  let path='',prev=null,seen={};
+  const pts=b.rows.filter(r=>r.ok).map((r,i)=>{const [x,y]=POS[r.c.h];const k=r.c.h;seen[k]=(seen[k]||0)+1;return [x+(seen[k]-1)*14-14,y+((seen[k]-1)%2)*10,r,i]});
+  pts.forEach(([x,y],i)=>{path+=(i?'L':'M')+x+' '+y});
+  $('map').innerHTML=Object.entries(POS).map(([h,[x,y]])=>`<rect x="${x-52}" y="${y-30}" width="104" height="58" rx="12" fill="#241866" stroke="#3a2c86"/><text x="${x}" y="${y-36}" text-anchor="middle" font-size="12" fill="#b9b0dc">${h}</text>`).join('')+
+    `<path d="${path}" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/><defs><linearGradient id="g"><stop offset="0" stop-color="#3de3f5"/><stop offset="1" stop-color="#f0338f"/></linearGradient></defs>`+
+    pts.map(([x,y,r,i])=>`<circle cx="${x}" cy="${y}" r="10" fill="${r.ok?(r.c.p>=2?'#f0338f':'#8b5cf6'):'#ff5d6c'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${i+1}</text>`).join('');
+  if(S.manual){const m=S.manual;S.manual=false;const a=best();S.manual=m;const lostM=b.rows.filter(r=>!r.ok);
+    $('why').innerHTML=`<b>自分の並び順で計算しています</b><br>この順番だと${b.rows.length}件中${b.got}件が買える見込みです。おすすめ順なら${a.got}件（★の確保 ${a.rows.filter(r=>r.ok&&r.c.p>=2).length}件）です。`+(lostM.length?`<br>間に合わない見込み：${lostM.map(r=>esc(r.c.n)).join('、')}`:'')+`<div style="margin-top:8px"><button type="button" id="useAuto" class="x">おすすめ順を並びに反映する</button></div>`;
+  }else{
+  const first=b.rows[0],lost=b.rows.filter(r=>!r.ok);
+  $('why').innerHTML=`<b>この順番の理由</b><br>最初に<b>${esc(first.c.n)}</b>へ行くのは、${TIERS[first.c.t].n}の列は時間がたつと短くなる一方で、売り切れ（目安 ${hm(first.so)}）の方が早く来るからです。売り切れの心配が小さい島のサークルは、列が落ち着く午後に回しています。`+(lost.length?`<br>${lost.map(r=>esc(r.c.n)).join('、')}は、この入場枠では間に合わない見込みです。友人に分担してもらうか、通販や電子版の有無を確認しておくと安心です。`:'');
+  }
+  $('model').innerHTML=`<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--mute)"><th>区分</th><th>開場直後の待ち</th><th>売り切れの目安</th></tr></thead><tbody>${TIERS.map(t=>`<tr style="border-top:1px solid var(--line)"><td><span class="tag t${t.k}">${t.n}</span></td><td>約${t.q}分</td><td>${t.so>=330?'ほぼ売り切れない':hm(OPEN+t.so)+'ごろ'}</td></tr>`).join('')}</tbody></table></div><p class="note">ホール間の移動：東1-3⇔西 約15分、東⇔南 約18〜20分、西⇔南 約8分、同じホール内 約3分（混雑時の目安）。</p>`;
+}
+function renderNow(){
+  const st=S.st||{},done=S.c.filter(c=>st[c.n]);
+  $('nowbox').innerHTML=`<div class="seg"><button type="button" data-live="0" aria-pressed="${!S.live}">当日前の計画</button><button type="button" data-live="1" aria-pressed="${!!S.live}">今ここから再計算</button></div>`+
+   (S.live?`<div class="row"><b>今いるホール</b></div><div class="seg">${HALLS.map(h=>`<button type="button" data-hall="${h}" aria-pressed="${S.here===h}">${h}</button>`).join('')}<button type="button" data-hall="" aria-pressed="${!S.here}">まだ入場前</button></div>
+   <div class="row"><button type="button" id="gps" class="x">GPSでホールを判定</button><label>時刻 <input type="time" id="tm" value="${esc(S.tm||'')}"></label><button type="button" id="tmNow" class="x">今の時刻</button></div>
+   <p class="note" id="gpsmsg" style="margin:6px 0 0">${esc(S.gmsg||'買えたら「買えた」、売り切れなら「売り切れ」を押すと、残りのルートを組み直します。')}</p>`+
+   (done.length?`<p class="note" style="margin:8px 0 0">${done.map(c=>`<span class="${st[c.n]==='got'?'ok':'ng'}">${st[c.n]==='got'?'✓':'✗'} ${esc(c.n)}</span> <button type="button" class="x" data-undo="${esc(c.n)}" style="min-height:30px;padding:0 8px">戻す</button>`).join('　')}</p>`:''):'');
+}
+function render(){renderLeft();renderNow();renderRight();save()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e){S.e=+b.dataset.e;render()}
+  else if(b.dataset.pool){const c=POOL.find(x=>x.n===b.dataset.pool);if(c)S.c.push({...c});render()}
+  else if(b.id==='useAuto'){S.manual=false;const a=best();S.c=a.rows.map(r=>r.c);render()}
+  else if(b.dataset.live){S.live=b.dataset.live==='1';if(S.live&&!S.tm)S.tm='';render()}
+  else if(b.dataset.hall!==undefined){S.here=b.dataset.hall||null;S.gmsg='';render()}
+  else if(b.dataset.got||b.dataset.gone){S.st=S.st||{};S.st[b.dataset.got||b.dataset.gone]=b.dataset.got?'got':'gone';S.here=(S.c.find(c=>c.n===(b.dataset.got||b.dataset.gone))||{}).h||S.here;render()}
+  else if(b.dataset.undo){delete S.st[b.dataset.undo];render()}
+  else if(b.id==='tmNow'){S.tm='';render()}
+  else if(b.id==='gps'){const msg=t=>{S.gmsg=t;render()};
+    if(!navigator.geolocation)return msg('この画面では位置情報を使えません。ホールを手で選んでください。');
+    $('gpsmsg').textContent='位置情報を確認しています…';
+    try{navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:o,accuracy:ac}=p.coords;let bh=null,bd=1e9;for(const [h,[x,y]] of Object.entries(HALLGEO)){const d=Math.hypot((a-x)*111000,(o-y)*90500);if(d<bd){bd=d;bh=h}}
+      if(bd>700)return msg(`会場から約${(bd/1000).toFixed(1)}km離れています。`);S.here=bh;msg(`${bh}にいると判定しました（誤差±${Math.round(ac)}m）。違っていたら手で選び直してください。`)},
+      ()=>msg('位置情報を取得できませんでした。この画面では使えない場合があります。ホールを手で選んでください。'),{enableHighAccuracy:true,timeout:10000,maximumAge:20000})}catch(e){msg('位置情報を使えません。ホールを手で選んでください。')}}
+  else if(b.dataset.m){S.manual=b.dataset.m==='1';render()}
+  else if(b.dataset.up||b.dataset.dn){const i=+(b.dataset.up||b.dataset.dn),j=b.dataset.up?i-1:i+1;if(j<0||j>=S.c.length)return;[S.c[i],S.c[j]]=[S.c[j],S.c[i]];S.manual=true;render();const nb=document.querySelector(`[data-${b.dataset.up?'up':'dn'}="${j}"]`);if(nb&&!nb.disabled)nb.focus()}
+  else if(b.dataset.del){S.c.splice(+b.dataset.del,1);render()}
+  else if(b.id==='reset'){S={e:2,c:SAMPLE.map(x=>({...x}))};render()}});
+document.addEventListener('change',e=>{if(e.target.id==='tm'){S.tm=e.target.value;render()}});
+$('addF').addEventListener('submit',e=>{e.preventDefault();const n=$('fn').value.trim();if(!n)return;
+  S.c.push({n,h:$('fh').value,s:$('fs').value.trim(),t:+$('ft').value,p:+$('fp').value});$('fn').value='';$('fs').value='';render()});
+render();
+}
+</script>
+</body>
+</html>
