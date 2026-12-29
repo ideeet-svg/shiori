@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回り方プランナー 2日目</title>
+<meta name="claude:search" content="12月30日の即売会2日目に参加を告知している実在サークルから、目当てのサークルを並び時間と売り切れの見込みから、どの順番で回るかを計算するプランナーの試作です。サークルを登録して入場枠を選ぶと、到着・待ち・購入の時刻と、売り切れの危険があるサークルが一覧で出ます。夜空の配色の、スマホ向けの画面です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120b33;--bg2:#1d1250;--card:#241866;--ink:#f6f2ff;--mute:#b9b0dc;--line:#3a2c86;--pink:#f0338f;--vio:#8b5cf6;--cy:#3de3f5;--gold:#ffcf4a;--red:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",sans-serif;overflow-x:clip}
+header{background:radial-gradient(circle at 85% 10%,#ffcf4a66,transparent 28%),linear-gradient(135deg,#140c3a,#4a1f9e 55%,#d42a8f 85%,#ff8a5c);padding:28px 16px 30px}
+.w{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:0 0 8px;font-weight:900}
+header p{margin:0;max-width:62ch;color:#fff;opacity:.92}
+main{padding:18px 16px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);font-weight:700}
+.go{background:linear-gradient(90deg,var(--pink),var(--vio));border:0;font-weight:900;width:100%;font-size:17px}
+input,select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#160e40;padding:0 10px;font-size:16px;width:100%}
+.c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);margin-bottom:8px}
+.c b{font-size:16px}.c small{color:var(--mute);font-size:13px;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:4px;vertical-align:1px}
+.t0{background:var(--red)}.t1{background:var(--pink)}.t2{background:var(--vio)}.t3{background:#4b3f8f}
+.must{color:var(--gold)}
+.x{min-height:36px;padding:0 10px;font-size:13px}
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+form.add .full{grid-column:1/-1}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border-radius:14px;padding:10px}.sum b{display:block;font-size:26px;line-height:1.1}.sum span{font-size:13px;color:var(--mute)}
+ol.tl{list-style:none;margin:0;padding:0;position:relative}
+ol.tl li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tm{font-weight:900;font-size:18px;color:var(--cy)}
+.bar{height:8px;border-radius:4px;background:#160e40;overflow:hidden;margin-top:6px;display:flex}
+.bar i{display:block;height:100%}
+.miss{opacity:.55}.miss .tm{color:var(--red);text-decoration:line-through}
+.note{font-size:13px;color:var(--mute)}
+svg.map{width:100%;height:auto;display:block;margin:10px 0}
+.why{background:#160e40;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px}
+@media (prefers-reduced-motion:no-preference){.tl li{animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.ud{display:flex;gap:4px}.ud .x{min-width:40px;min-height:40px}
+button:disabled{opacity:.35;cursor:default}
+a{color:var(--ink);text-decoration-color:var(--cy);text-underline-offset:3px}a:hover{color:var(--cy)}
+.now{background:#160e40;border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+.now .seg button{min-height:40px;font-size:14px;padding:0 10px}
+.now .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.now input[type=time]{width:auto}
+.ok{color:var(--cy)}.ng{color:var(--red)}
+.act{display:flex;gap:6px;margin-top:6px}.act .x{min-height:36px}
+.hwrap{overflow-x:auto;margin-top:8px;border-radius:14px;background:#160e40;border:1px solid var(--line)}
+svg.hmap{display:block;height:auto;min-width:640px;width:100%}
+#htabs button{min-height:40px;font-size:14px;padding:0 10px}
+.vwrap{margin:12px 0;padding:12px;border-radius:14px;background:#160e40;border:1px solid var(--line)}
+#vmap{display:block;width:100%;height:auto}
+@keyframes vpulse{0%{r:8;opacity:1}100%{r:26;opacity:0}}
+.vpulse{animation:vpulse 1.6s ease-out infinite}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <h1>12/30 2日目の回り方</h1>
+  <p>2日目の参加を公開で告知している実在サークル（男性ファンの多いVTuber系イラストレーター中心・成人向けは除外）から、並び時間と売り切れの見込みを計算して、いちばん多く買える順番を出します。自分用の非公開ページです。</p>
+</div></header>
+<main class="w">
+<div class="grid">
+<section>
+  <h2>条件</h2>
+  <h3>入場枠</h3>
+  <div class="seg" id="entry"></div>
+  <h3>目当てのサークル（<span id="cnt"></span>件）</h3>
+  <div class="seg" id="mode" style="margin-bottom:8px"></div>
+  <div id="list"></div>
+  <form class="add" id="addF">
+    <input id="fn" class="full" placeholder="サークル名" required>
+    <select id="fh"></select>
+    <input id="fs" placeholder="スペース（例 A-12a）">
+    <select id="ft"></select>
+    <select id="fp"><option value="3">最優先</option><option value="2" selected>絶対ほしい</option><option value="1">できれば</option></select>
+    <button class="full" type="submit">追加する</button>
+  </form>
+  <h3>候補（2日目の告知を確認できたサークル）</h3><div id="pool"></div><p class="note">候補は12/29時点の公開記事から拾ったものです（<a style="color:var(--cy)" href="https://kai-you.net/article/97500">KAI-YOU</a>、<a style="color:var(--cy)" href="https://posfie.com/@tehutan/p/7whrr8b">評論島の飲食ジャンルまとめ</a>、<a style="color:var(--cy)" href="https://kai-you.net/article/97534">ホロライブ関連</a>、<a style="color:var(--cy)" href="https://kai-you.net/article/97550">ぶいすぽっ！関連</a>）。規模の区分（壁・島など）は配置記号からの推定です。行く前に各サークルのXで最新の告知を確認してください。データはこの端末にだけ保存されます。</p>
+  <button id="reset" class="x" type="button">最初の組み合わせに戻す</button>
+</section>
+<section>
+  <p class="note" id="sync" style="margin:0 0 8px">この端末に保存しています</p>
+  <div class="now" id="nowbox"></div>
+  <div class="vwrap"><div class="row" style="margin:0 0 6px"><b style="margin-right:12px">会場全体マップ</b><button type="button" id="here" class="x">📍 現在地</button></div>
+  <svg id="vmap" viewBox="0 0 600 380" role="img" aria-label="ビッグサイト周辺の地図と現在地"></svg>
+  <p class="note" id="vmsg" style="margin:4px 0 0">「現在地」を押すと、GPSで会場のどこにいるかを地図に出し、いるホールも自動で選びます。</p></div>
+  <h2 id="rtitle">おすすめの順番</h2>
+  <div class="sum" id="sum"></div>
+  <svg class="map" id="map" viewBox="0 0 360 170" aria-label="ホールの位置と回る順番"></svg>
+  <div class="seg" id="htabs" style="margin-top:6px"></div>
+  <div class="hwrap"><svg class="hmap" id="hmap" aria-label="ホールの配置図と目当てのスペース"></svg></div>
+  <p class="note" id="hnote" style="margin:4px 0 0"></p>
+  <ol class="tl" id="tl"></ol>
+  <div class="why" id="why"></div>
+</section>
+</div>
+<section style="margin-top:18px">
+  <h2>見込みの立て方</h2>
+  <p class="note" style="margin-top:0">並び時間は、開場直後をピークに時間とともに減っていく形で見積もっています。売り切れ時刻とホール間の移動時間は、過去の大型即売会でよく言われる目安を置いた仮の値です。実際の列はサークルの規模・新刊の部数・天候で大きく変わるので、当日の公式アカウントの告知を優先してください。</p>
+  <div id="model"></div>
+</section>
+</main>
+<script>
+{
+const TIERS=[
+  {k:0,n:'シャッター',q:90,half:80,so:150},
+  {k:1,n:'壁',q:45,half:60,so:180},
+  {k:2,n:'島・人気',q:20,half:45,so:120},
+  {k:3,n:'島',q:3,half:30,so:330}];
+const HALLS=['東1-3','東7','西1-2','南1-2'];
+const HM={
+ '東1-3':{wall:'ア',top:'ユヤモメムミマホヘフヒハノネヌニナトテツチタソセスシサコケクキカオエウイ'.split(''),bot:[],labels:[['東3',0.08],['東2',0.5],['東1',0.92]],note:'東1〜3は一続きのホールです。左が東3、右が東1。外周（ア）が壁サークル。'},
+ '東7':{wall:'A',top:'BCDEFGHIJKLMNOPQRSTUVW'.split(''),bot:[],labels:[['東7',0.5]],note:'東7はA〜Wの並びを仮に描いています（公式図は未確認）。外周のAを壁と仮定。'},
+ '西1-2':{wall:'',split:true,halls:[{name:'西1',wall:'め',top:'ふひはのねぬになとてつ'.split(''),bot:'むみまほへ'.split('')},{name:'西2',wall:'あ',top:'ちたそせすしさこけくき'.split(''),bot:'かおえうい'.split('')}],note:'左が西1（外周め）、右が西2（外周あ）。'},
+ '南1-2':{wall:'a',top:'tsrqponmlkjihgfedcb'.split(''),bot:[],labels:[['南1',0.25],['南2',0.78]],note:'左が南1、右が南2。外周（a）が壁サークル。'}};
+let HSEL=null;
+const parseSp=sp=>{const m=String(sp||'').replace(/^[東西南][0-9]?\s?/,'').match(/^([^\d\-\s])-?(\d+)/);return m?{blk:m[1],num:+m[2]}:null};
+function hallSvg(h,pins){
+  const W=900,H=300,pad=30;let g='',pos={};
+  const drawGroup=(x0,x1,top,bot,wall,label)=>{const cols=Math.max(top.length,1),cw=(x1-x0-pad*2)/cols;
+    g+=`<rect x="${x0+6}" y="20" width="${x1-x0-12}" height="${H-40}" rx="14" fill="none" stroke="#ff8cc6" stroke-width="3" stroke-dasharray="2 6"/>`;
+    if(label)g+=`<text x="${(x0+x1)/2}" y="16" text-anchor="middle" font-size="15" font-weight="900" fill="#f6f2ff">${label}</text>`;
+    if(wall)pos[wall]={wall:true,x0:x0+6,x1:x1-6,y0:20,y1:H-20};
+    const put=(arr,y0,y1)=>arr.forEach((k,i)=>{const cx=x0+pad+cw*i+cw/2;g+=`<rect x="${cx-cw*0.36}" y="${y0}" width="${cw*0.72}" height="${y1-y0}" rx="3" fill="#2c1f73"/><text x="${cx}" y="${y1+14}" text-anchor="middle" font-size="12" fill="#b9b0dc">${k}</text>`;pos[k]={x:cx,y0,y1}});
+    if(bot.length){put(top,44,128);const bw=(x1-x0-pad*2)/Math.max(bot.length,1);bot.forEach((k,i)=>{const cx=x0+pad+bw*i+bw/2;g+=`<rect x="${cx-cw*0.36}" y="170" width="${cw*0.72}" height="84" rx="3" fill="#2c1f73"/><text x="${cx}" y="268" text-anchor="middle" font-size="12" fill="#b9b0dc">${k}</text>`;pos[k]={x:cx,y0:170,y1:254}})}
+    else put(top,44,250);};
+  const d=HM[h];
+  if(d.split){drawGroup(0,W/2-6,d.halls[0].top,d.halls[0].bot,d.halls[0].wall,d.halls[0].name);drawGroup(W/2+6,W,d.halls[1].top,d.halls[1].bot,d.halls[1].wall,d.halls[1].name)}
+  else{drawGroup(0,W,d.top,d.bot,d.wall,'');(d.labels||[]).forEach(([t,f])=>g+=`<text x="${W*f}" y="16" text-anchor="middle" font-size="15" font-weight="900" fill="#f6f2ff">${t}</text>`)}
+  const pts=[];pins.forEach(p=>{const sp=parseSp(p.c.s);if(!sp)return;const q=pos[sp.blk];if(!q)return;let x,y;
+    if(q.wall){const top=sp.num<=40,f=top?(sp.num-1)/39:Math.min(1,(sp.num-41)/39);x=q.x0+20+(q.x1-q.x0-40)*(top?f:1-f);y=top?q.y0:q.y1}
+    else{const f=Math.min(1,((sp.num-1)%32)/31);x=q.x;y=q.y0+6+(q.y1-q.y0-12)*f}
+    pts.push([x,y,p])});
+  const okp=pts.filter(q=>q[2].ok).sort((a,b)=>a[2].no-b[2].no);if(okp.length>1)g+=`<path d="${okp.map(([x,y],i)=>(i?'L':'M')+x.toFixed(0)+' '+y.toFixed(0)).join('')}" fill="none" stroke="#3de3f5" stroke-width="3" stroke-dasharray="7 6" opacity=".8"/>`;
+  g+=pts.map(pt=>{const [x,y,p]=pt;return `<circle cx="${x}" cy="${y}" r="13" fill="${p.ok?(p.c.p>=2?'#f0338f':'#8b5cf6'):'#ff5d6c'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${p.no||'×'}</text><text x="${x+17}" y="${y+5+(pts.indexOf(pt)%2?14:0)}" font-size="12" font-weight="700" fill="#fff" paint-order="stroke" stroke="#160e40" stroke-width="4">${esc(p.c.n.replace(/（.*/,''))}</text>`}).join('');
+  return {svg:g,W,H};
+}
+const POS={'東1-3':[70,60],'東7':[70,130],'西1-2':[230,50],'南1-2':[290,125]};
+const MOVE={'東1-3|東7':8,'東1-3|西1-2':15,'東1-3|南1-2':18,'東7|西1-2':18,'東7|南1-2':20,'西1-2|南1-2':8};
+const ENTRY=[{n:'アーリー 10:30',t:630,walk:12},{n:'午前 11:00',t:660,walk:20},{n:'午後 12:30',t:750,walk:10}];
+const OPEN=630;
+const POOL=[{"n": "かんざきひろ", "h": "西1-2", "s": "西あ-43ab", "t": 0, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「tabgraphics」・イラスト本（姫森ルーナ表紙）など"}, {"n": "イコモチ", "h": "西1-2", "s": "西あ-54ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「Icomochi」・新刊セット、フワモコのグッズ"}, {"n": "フカヒレ", "h": "南1-2", "s": "南a-29ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「RUINON」・新刊セット、ころねアクスタ、等身大タペストリー"}, {"n": "憂姫はぐれ", "h": "西1-2", "s": "西あ-53ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「WIREFRAME」・ぺこら、小森めとのデザイン担当"}, {"n": "わたお", "h": "西1-2", "s": "西あ-55ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「おわた社」・ホロライブ関連グッズ"}, {"n": "泉彩", "h": "南1-2", "s": "南a-27ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「大陸間弾道少女」・担当VTuberのイラスト本、猫汰つなアクスタ"}, {"n": "神岡ちろる", "h": "南1-2", "s": "南a-28ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「AHO-CROSS」・おかゆ、椎名唯華のデザイン担当"}, {"n": "あかさあい", "h": "南1-2", "s": "南a-40ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「SEASIDE」・宝鐘マリンのデザイン担当"}, {"n": "リン☆ユウ", "h": "南1-2", "s": "南a-39ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「Rin☆Yuu」・ラミィのグッズセット、等身大タペストリー"}, {"n": "ななかぐら", "h": "西1-2", "s": "西あ-45ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「Stella Lucia」・あやめ中心のイラスト本・グッズ"}, {"n": "加速🈂トウ", "h": "西1-2", "s": "西あ-27ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/2", "memo": "サークル「ACCEL SATO」・AZKiイラスト本vol.10（予定）"}, {"n": "巻羊", "h": "西1-2", "s": "西あ-37ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「KEGARI」・担当VTuberのグッズ（U助も同スペースで叶グッズ委託）"}, {"n": "こうましろ", "h": "西1-2", "s": "西あ-69ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「Traco Strawberry」・ポルカ中心の新作グッズ"}, {"n": "かかげ", "h": "西1-2", "s": "西あ-58ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「おもちやさん」・鷹嶺ルイのデザイン担当"}, {"n": "うみぼうず", "h": "南1-2", "s": "南a-41ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「きんにくぽよぽよ」・風真いろはのデザイン担当"}, {"n": "松尾省吾", "h": "東1-3", "s": "東テ-31ab", "t": 2, "p": 1, "src": "https://kai-you.net/article/97534/page/3", "memo": "サークル「Marlboro」・チェンソーマンのイラスト本"}, {"n": "木なこ", "h": "西1-2", "s": "西あ-39ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97550", "memo": "サークル「木なこもち」・小雀とと新刊セット、夜乃くろむアクスタ"}, {"n": "七瀬ここあ", "h": "西1-2", "s": "西あ-38ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97550", "memo": "サークル「icecocoa」・神成きゅぴ新刊セット、タペストリー、ラバーマット"}, {"n": "MAIRO", "h": "西1-2", "s": "西あ-36ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97550", "memo": "サークル「彩蝶の箱庭」・八雲べに中心の新刊"}, {"n": "パセリ", "h": "西1-2", "s": "西あ-52ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97550", "memo": "夢野あかりのデザイン担当"}, {"n": "裕", "h": "西1-2", "s": "西あ-34a", "t": 1, "p": 1, "src": "https://kai-you.net/article/97500/page/2", "memo": "サークル「東のペンギン」・早乙女ベリーのグッズ、白波らむね再販"}, {"n": "さいね", "h": "南1-2", "s": "南a-50ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97500", "memo": "サークル「Chroma」・鈴原るる・リゼのイラスト本"}, {"n": "ana", "h": "南1-2", "s": "南a-51ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97500", "memo": "サークル「Color drop」・奈羅花中心のイラスト本"}, {"n": "西ノ田", "h": "南1-2", "s": "南a-48a", "t": 1, "p": 1, "src": "https://kai-you.net/article/97500", "memo": "サークル「V西ノ田V」・ラトナ・プティのグッズ"}, {"n": "加川壱互", "h": "南1-2", "s": "南a-49ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97500/page/2", "memo": "サークル「加川壱互園」・栞葉るり中心のイラスト本"}, {"n": "りいちゅ", "h": "南1-2", "s": "南a-45ab", "t": 1, "p": 1, "src": "https://kai-you.net/article/97500/page/2", "memo": "サークル「エテルナ」・オリジナル漫画、VTuber関連グッズ"}, {"n": "小金井コガネ", "h": "南1-2", "s": "南t-21a", "t": 2, "p": 1, "src": "https://kai-you.net/article/97500/page/2", "memo": "緑仙・春崎エアルのデザイン担当・イラスト色紙"}, {"n": "Thu（ちゅーちゅーまうんてん）", "h": "東1-3", "s": "東1 イ04b", "t": 2, "p": 1, "src": "", "memo": "超かぐや姫！関連のイラストレーター"}];
+const PICK=["かんざきひろ", "イコモチ", "フカヒレ", "憂姫はぐれ", "わたお", "泉彩", "リン☆ユウ", "Thu（ちゅーちゅーまうんてん）"];
+const SAMPLE=PICK.map(n=>POOL.find(c=>c.n===n));
+const KEY='shiori-route-d2-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.c))S={e:2,c:SAMPLE.map(x=>({...x}))};
+const REMOVED=[];
+S.c=S.c.filter(c=>!REMOVED.includes(c.n)).map(c=>{const q=POOL.find(x=>x.n===c.n);return q?{...q,p:c.p}:c});
+let cloud=null,cloudReady=false,lastSent='',pushT=0,applying=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!cloud||!cloudReady||applying)return;const {gmsg,geo,...keep}=S;const js=JSON.stringify(keep);if(js===lastSent)return;
+  clearTimeout(pushT);pushT=setTimeout(()=>{lastSent=js;cloud.set({s:js,ts:Date.now()}).then(()=>sync('同期済み'),()=>sync('同期できませんでした'))},700)};
+const sync=t=>{const el=document.getElementById('sync');if(el)el.textContent=t};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=c=>/^https:\/\//.test(c.src||'')?`<a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.n)}</a>`:esc(c.n);
+const hm=m=>`${Math.floor(m/60)}:${String(Math.round(m)%60).padStart(2,'0')}`;
+const mv=(a,b)=>a===b?3:MOVE[a+'|'+b]||MOVE[b+'|'+a]||15;
+// queue minutes when you join at time t
+const qAt=(c,t)=>{const T=TIERS[c.t],d=t-OPEN;const rise=d<30?1+d/30*.15:1.15*Math.pow(.5,(d-30)/T.half);return Math.max(1,T.q*Math.max(rise,.05))};
+const VB={lat0:35.6352,lat1:35.6262,lng0:139.7878,lng1:139.8038};
+const vx=o=>(o-VB.lng0)/(VB.lng1-VB.lng0)*600,vy=a=>(VB.lat0-a)/(VB.lat0-VB.lat1)*380;
+const VAREAS=[
+ {n:'東1-3',h:'東1-3',a:[35.6298,35.6284],o:[139.7958,139.8004],c:'#2c1f73'},
+ {n:'東4-6',h:null,a:[35.6311,35.6299],o:[139.7958,139.8004],c:'#241a5c'},
+ {n:'東7',h:'東7',a:[35.6324,35.6312],o:[139.7966,139.8000],c:'#2c1f73'},
+ {n:'東8',h:null,a:[35.6324,35.6312],o:[139.8001,139.8018],c:'#241a5c'},
+ {n:'西1-2',h:'西1-2',a:[35.6312,35.6296],o:[139.7916,139.7944],c:'#2c1f73'},
+ {n:'会議棟',h:null,a:[35.6298,35.6290],o:[139.7924,139.7940],c:'#3a2d86'},
+ {n:'南1-2',h:'南1-2',a:[35.6288,35.6276],o:[139.7912,139.7936],c:'#2c1f73'},
+ {n:'東駐車場|午前の待機',h:null,a:[35.6300,35.6282],o:[139.8008,139.8030],c:'#1b4d4f',q:1},
+ {n:'プロムナード公園|午前・午後の待機',h:null,a:[35.6340,35.6318],o:[139.7904,139.7930],c:'#1b4d4f',q:1}];
+const VPOI=[{n:'国際展示場駅（りんかい線）',a:35.6346,o:139.7906},{n:'ゆりかもめ駅',a:35.6297,o:139.7895,l:1}];
+function drawVenue(){const sv=document.getElementById('vmap');if(!sv)return;const tgt=new Set(S.c.map(c=>c.h));let g=`<rect width="600" height="380" fill="#120b33"/>`;
+  VAREAS.forEach(r=>{const x=vx(r.o[0]),y=vy(r.a[0]),w=vx(r.o[1])-x,h=vy(r.a[1])-y,on=r.h&&tgt.has(r.h),here=r.h&&S.here===r.h;
+    g+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="6" fill="${r.c}" stroke="${here?'#ffcf4a':on?'#f0338f':r.q?'#3de3f5':'#3a2d86'}" stroke-width="${here||on?3:1.5}" ${r.q?'stroke-dasharray="5 4"':''}/>`+
+    `<text x="${(x+w/2).toFixed(0)}" y="${(y+h/2+(r.q?-2:5)).toFixed(0)}" text-anchor="middle" font-size="${r.q?11:14}" font-weight="800" fill="${on?'#fff':'#b9b0dc'}">${r.n.split('|').map((t,i)=>`<tspan x="${(x+w/2).toFixed(0)}" dy="${i?14:0}">${t}${!i&&on?'・'+S.c.filter(c=>c.h===r.h).length:''}</tspan>`).join('')}</text>`});
+  VPOI.forEach(p=>{const x=vx(p.o),y=vy(p.a);g+=`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2" fill="#ffcf4a"/><text x="${p.l?x-8:x+10}" y="${p.l?y+20:y+4}"  font-size="11" fill="#ffcf4a">${p.n}</text>`});
+  if(S.geo){const x=vx(S.geo.o),y=vy(S.geo.a),inb=x>=0&&x<=600&&y>=0&&y<=380;if(inb){const rr=Math.min(120,Math.max(8,S.geo.ac/((VB.lng1-VB.lng0)*90500)*600));
+    g+=`<circle cx="${x}" cy="${y}" r="${rr.toFixed(0)}" fill="#3de3f5" opacity=".15"/><circle class="vpulse" cx="${x}" cy="${y}" r="8" fill="none" stroke="#3de3f5" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#3de3f5" stroke="#fff" stroke-width="2"/>`}}
+  g+=`<text x="592" y="372" text-anchor="end" font-size="10" fill="#7d74a8">建物の位置は概略・北が上</text>`;sv.innerHTML=g}
+function locate(){const out=t=>{const m=document.getElementById('vmsg');if(m)m.textContent=t};
+  if(!navigator.geolocation)return out('この画面では位置情報を使えません。');out('位置情報を確認しています…');
+  try{navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:o,accuracy:ac}=p.coords;S.geo={a,o,ac,t:Date.now()};
+    const inside=VAREAS.find(r=>a<=r.a[0]&&a>=r.a[1]&&o>=r.o[0]&&o<=r.o[1]);let bh=null,bd=1e9;for(const [h,[x,y]] of Object.entries(HALLGEO)){const d=Math.hypot((a-x)*111000,(o-y)*90500);if(d<bd){bd=d;bh=h}}
+    if(bd>1500){out(`会場から約${(bd/1000).toFixed(1)}km離れています。`);render();return}
+    if(inside&&inside.h){S.here=inside.h}else if(!inside&&bd<120){S.here=bh}
+    out(`${inside?inside.n.split('|')[0]:(bd<120?bh+'の近く':'会場の外')}にいます（誤差±${Math.round(ac)}m）。屋内は誤差が大きいので、違っていたら上でホールを選び直してください。`);render()},
+    ()=>out('位置情報を取得できませんでした。claude.aiの画面内では使えないため、GPS版のページで開いてください。'),{enableHighAccuracy:true,timeout:12000,maximumAge:15000})}catch(e){out('位置情報を使えません。')}}
+const HALLGEO={'東1-3':[35.6296,139.7975],'東7':[35.6312,139.7990],'西1-2':[35.6302,139.7928],'南1-2':[35.6282,139.7930]};
+const nowMin=()=>{if(S.tm){const [h,m]=S.tm.split(':').map(Number);return h*60+m}const d=new Date();return d.getHours()*60+d.getMinutes()};
+const rest=()=>S.c.filter(c=>!(S.st||{})[c.n]);
+function sim(order){
+  const E=ENTRY[S.e];let t=E.t+E.walk,at=null,got=0,score=0,rows=[];
+  if(S.live){t=Math.max(nowMin(),E.t+E.walk);at=S.here||null}
+  for(const c of order){
+    const arr=t+(at?mv(at,c.h):0),w=qAt(c,arr),so=OPEN+TIERS[c.t].so;
+    const ok=arr+w<so;
+    if(ok){t=arr+w+2;got++;score+=c.p===3?40:c.p===2?10:3;at=c.h}
+    rows.push({c,arr,w,ok,end:t,so});
+  }
+  return {rows,score,end:t,got};
+}
+function perms(a){if(a.length<=1)return[a];const r=[];a.forEach((x,i)=>{for(const p of perms(a.slice(0,i).concat(a.slice(i+1))))r.push([x,...p])});return r}
+function best(){
+  const c=S.live?rest():S.c;if(!c.length)return null;
+  if(S.manual){const r=sim(c);return r}
+  let cand;
+  if(c.length<=8)cand=perms(c);
+  else{const g=[...c].sort((a,b)=>b.p-a.p||a.t-b.t);cand=[g]}
+  let b=null;for(const o of cand){const r=sim(o);if(!b||r.score>b.score||(r.score===b.score&&r.end<b.end))b=r}
+  if(!S.manual)b.rows=b.rows.filter(r=>r.ok).concat(b.rows.filter(r=>!r.ok));
+  return b;
+}
+function renderLeft(){
+  $('entry').innerHTML=ENTRY.map((e,i)=>`<button type="button" data-e="${i}" aria-pressed="${S.e===i}">${e.n}</button>`).join('');
+  $('cnt').textContent=S.c.length;
+  $('mode').innerHTML=`<button type="button" data-m="0" aria-pressed="${!S.manual}">おすすめ順で回る</button><button type="button" data-m="1" aria-pressed="${!!S.manual}">この並び順で回る</button>`;
+  $('rtitle').textContent=S.manual?'この並び順で回った場合':'おすすめの順番';
+  $('list').innerHTML=S.c.map((c,i)=>`<div class="c"><div><b>${nm(c)}</b> ${c.p>=2?`<span class="must">${c.p===3?'★★':'★'}</span>`:''}<small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}${c.memo?'・'+esc(c.memo):''}</small></div><div class="ud"><button class="x" type="button" data-up="${i}" aria-label="${esc(c.n)}を上へ" ${i?'':'disabled'}>↑</button><button class="x" type="button" data-dn="${i}" aria-label="${esc(c.n)}を下へ" ${i<S.c.length-1?'':'disabled'}>↓</button><button class="x" type="button" data-del="${i}" aria-label="${esc(c.n)}を外す">外す</button></div></div>`).join('')||'<p class="note">まだありません。下のフォームから追加してください。</p>';
+  const inn=new Set(S.c.map(c=>c.n));$('pool').innerHTML=POOL.filter(c=>!inn.has(c.n)).map(c=>`<div class="c"><div><b>${nm(c)}</b><small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}・${esc(c.memo)}</small></div><button class="x" type="button" data-pool="${esc(c.n)}">追加</button></div>`).join('')||'<p class="note">候補はすべて追加済みです。</p>';
+  $('fh').innerHTML=HALLS.map(h=>`<option>${h}</option>`).join('');
+  $('ft').innerHTML=TIERS.map(t=>`<option value="${t.k}">${t.n}</option>`).join('');
+}
+function renderRight(){
+  const b=best();
+  if(!b){$('sum').innerHTML='';$('tl').innerHTML='';$('map').innerHTML='';$('why').textContent='サークルを追加すると順番が出ます。';return}
+  const must=S.c.filter(c=>c.p>=2).length,gotMust=b.rows.filter(r=>r.ok&&r.c.p>=2).length,wait=b.rows.reduce((s,r)=>s+(r.ok?r.w:0),0);
+  $('sum').innerHTML=`<div><span>買える見込み</span><b>${b.got}/${b.rows.length}</b></div><div><span>★の確保</span><b>${gotMust}/${must}</b></div><div><span>回り終わり</span><b>${hm(b.end)}</b></div>`;
+  const mx=Math.max(...b.rows.map(r=>r.w));
+  $('tl').innerHTML=b.rows.map((r,i)=>`<li class="${r.ok?'':'miss'}"><div class="tm">${r.ok?hm(r.arr):'—'}</div><div><b>${i+1}. ${nm(r.c)}</b> ${r.c.p>=2?`<span class="must">${r.c.p===3?'★★':'★'}</span>`:''}<br><small class="note"><span class="tag t${r.c.t}">${TIERS[r.c.t].n}</span>${esc(r.c.h)} ${esc(r.c.s)}・${r.ok?`待ち約${Math.round(r.w)}分 → ${hm(r.end)}に購入`:`${S.live?"今からでは":"この入場枠では"}売り切れに間に合わない見込み（目安 ${hm(r.so)}）`}</small>${S.live?`<div class="act"><button type="button" class="x" data-got="${esc(r.c.n)}">買えた</button><button type="button" class="x" data-gone="${esc(r.c.n)}">売り切れ</button></div>`:''}<div class="bar"><i style="width:${r.w/mx*100}%;background:${r.ok?'var(--cy)':'var(--red)'}"></i></div></div></li>`).join('');
+  let path='',prev=null,seen={};
+  const pts=b.rows.filter(r=>r.ok).map((r,i)=>{const [x,y]=POS[r.c.h];const k=r.c.h;seen[k]=(seen[k]||0)+1;return [x+(seen[k]-1)*14-14,y+((seen[k]-1)%2)*10,r,i]});
+  pts.forEach(([x,y],i)=>{path+=(i?'L':'M')+x+' '+y});
+  {const okRows=b.rows.filter(r=>r.ok);const pins=b.rows.map(r=>({c:r.c,ok:r.ok,no:r.ok?okRows.indexOf(r)+1:0}));
+   const used=HALLS.filter(h=>pins.some(p=>p.c.h===h));if(!HSEL||!HM[HSEL])HSEL=used[0]||HALLS[0];
+   $('htabs').innerHTML=HALLS.map(h=>`<button type="button" data-hs="${h}" aria-pressed="${HSEL===h}">${h}${pins.some(p=>p.c.h===h)?'・'+pins.filter(p=>p.c.h===h).length:''}</button>`).join('');
+   const o=hallSvg(HSEL,pins.filter(p=>p.c.h===HSEL));const sv=$('hmap');sv.setAttribute('viewBox',`0 0 ${o.W} ${o.H}`);sv.innerHTML=o.svg;
+   $('hnote').textContent=HM[HSEL].note+' 番号は回る順、×は間に合わない見込み。ブロック内の位置は目安です。';}
+  $('map').innerHTML=Object.entries(POS).map(([h,[x,y]])=>`<rect x="${x-52}" y="${y-30}" width="104" height="58" rx="12" fill="#241866" stroke="#3a2c86"/><text x="${x}" y="${y-36}" text-anchor="middle" font-size="12" fill="#b9b0dc">${h}</text>`).join('')+
+    `<path d="${path}" fill="none" stroke="url(#g)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/><defs><linearGradient id="g"><stop offset="0" stop-color="#3de3f5"/><stop offset="1" stop-color="#f0338f"/></linearGradient></defs>`+
+    pts.map(([x,y,r,i])=>`<circle cx="${x}" cy="${y}" r="10" fill="${r.ok?(r.c.p>=2?'#f0338f':'#8b5cf6'):'#ff5d6c'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${i+1}</text>`).join('');
+  if(S.manual){const m=S.manual;S.manual=false;const a=best();S.manual=m;const lostM=b.rows.filter(r=>!r.ok);
+    $('why').innerHTML=`<b>自分の並び順で計算しています</b><br>この順番だと${b.rows.length}件中${b.got}件が買える見込みです。おすすめ順なら${a.got}件（★の確保 ${a.rows.filter(r=>r.ok&&r.c.p>=2).length}件）です。`+(lostM.length?`<br>間に合わない見込み：${lostM.map(r=>esc(r.c.n)).join('、')}`:'')+`<div style="margin-top:8px"><button type="button" id="useAuto" class="x">おすすめ順を並びに反映する</button></div>`;
+  }else{
+  const first=b.rows[0],lost=b.rows.filter(r=>!r.ok);
+  $('why').innerHTML=`<b>この順番の理由</b><br>最初に<b>${esc(first.c.n)}</b>へ行くのは、${TIERS[first.c.t].n}の列は時間がたつと短くなる一方で、売り切れ（目安 ${hm(first.so)}）の方が早く来るからです。売り切れの心配が小さい島のサークルは、列が落ち着く午後に回しています。`+(lost.length?`<br>${lost.map(r=>esc(r.c.n)).join('、')}は、この入場枠では間に合わない見込みです。友人に分担してもらうか、通販や電子版の有無を確認しておくと安心です。`:'');
+  }
+  $('model').innerHTML=`<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left;color:var(--mute)"><th>区分</th><th>開場直後の待ち</th><th>売り切れの目安</th></tr></thead><tbody>${TIERS.map(t=>`<tr style="border-top:1px solid var(--line)"><td><span class="tag t${t.k}">${t.n}</span></td><td>約${t.q}分</td><td>${t.so>=330?'ほぼ売り切れない':hm(OPEN+t.so)+'ごろ'}</td></tr>`).join('')}</tbody></table></div><p class="note">ホール間の移動：東1-3⇔西 約15分、東⇔南 約18〜20分、西⇔南 約8分、同じホール内 約3分（混雑時の目安）。</p>`;
+}
+function renderNow(){
+  const st=S.st||{},done=S.c.filter(c=>st[c.n]);
+  $('nowbox').innerHTML=`<div class="seg"><button type="button" data-live="0" aria-pressed="${!S.live}">当日前の計画</button><button type="button" data-live="1" aria-pressed="${!!S.live}">今ここから再計算</button></div>`+
+   (S.live?`<div class="row"><b>今いるホール</b></div><div class="seg">${HALLS.map(h=>`<button type="button" data-hall="${h}" aria-pressed="${S.here===h}">${h}</button>`).join('')}<button type="button" data-hall="" aria-pressed="${!S.here}">まだ入場前</button></div>
+   <div class="row"><button type="button" id="gps" class="x">GPSでホールを判定</button><label>時刻 <input type="time" id="tm" value="${esc(S.tm||'')}"></label><button type="button" id="tmNow" class="x">今の時刻</button></div>
+   <p class="note" id="gpsmsg" style="margin:6px 0 0">${esc(S.gmsg||'買えたら「買えた」、売り切れなら「売り切れ」を押すと、残りのルートを組み直します。')}</p>`+
+   (done.length?`<p class="note" style="margin:8px 0 0">${done.map(c=>`<span class="${st[c.n]==='got'?'ok':'ng'}">${st[c.n]==='got'?'✓':'✗'} ${esc(c.n)}</span> <button type="button" class="x" data-undo="${esc(c.n)}" style="min-height:30px;padding:0 8px">戻す</button>`).join('　')}</p>`:''):'');
+}
+function render(){renderLeft();renderNow();renderRight();drawVenue();save()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.e){S.e=+b.dataset.e;render()}
+  else if(b.dataset.pool){const c=POOL.find(x=>x.n===b.dataset.pool);if(c)S.c.push({...c});render()}
+  else if(b.id==='useAuto'){S.manual=false;const a=best();S.c=a.rows.map(r=>r.c);render()}
+  else if(b.dataset.hs){HSEL=b.dataset.hs;renderRight()}
+  else if(b.dataset.live){S.live=b.dataset.live==='1';if(S.live&&!S.tm)S.tm='';render()}
+  else if(b.dataset.hall!==undefined){S.here=b.dataset.hall||null;S.gmsg='';render()}
+  else if(b.dataset.got||b.dataset.gone){S.st=S.st||{};S.st[b.dataset.got||b.dataset.gone]=b.dataset.got?'got':'gone';S.here=(S.c.find(c=>c.n===(b.dataset.got||b.dataset.gone))||{}).h||S.here;render()}
+  else if(b.dataset.undo){delete S.st[b.dataset.undo];render()}
+  else if(b.id==='here'){locate()}
+  else if(b.id==='tmNow'){S.tm='';render()}
+  else if(b.id==='gps'){const msg=t=>{S.gmsg=t;render()};
+    if(!navigator.geolocation)return msg('この画面では位置情報を使えません。ホールを手で選んでください。');
+    $('gpsmsg').textContent='位置情報を確認しています…';
+    try{navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:o,accuracy:ac}=p.coords;let bh=null,bd=1e9;for(const [h,[x,y]] of Object.entries(HALLGEO)){const d=Math.hypot((a-x)*111000,(o-y)*90500);if(d<bd){bd=d;bh=h}}
+      if(bd>700)return msg(`会場から約${(bd/1000).toFixed(1)}km離れています。`);S.here=bh;msg(`${bh}にいると判定しました（誤差±${Math.round(ac)}m）。違っていたら手で選び直してください。`)},
+      ()=>msg('位置情報を取得できませんでした。この画面では使えない場合があります。ホールを手で選んでください。'),{enableHighAccuracy:true,timeout:10000,maximumAge:20000})}catch(e){msg('位置情報を使えません。ホールを手で選んでください。')}}
+  else if(b.dataset.m){S.manual=b.dataset.m==='1';render()}
+  else if(b.dataset.up||b.dataset.dn){const i=+(b.dataset.up||b.dataset.dn),j=b.dataset.up?i-1:i+1;if(j<0||j>=S.c.length)return;[S.c[i],S.c[j]]=[S.c[j],S.c[i]];S.manual=true;render();const nb=document.querySelector(`[data-${b.dataset.up?'up':'dn'}="${j}"]`);if(nb&&!nb.disabled)nb.focus()}
+  else if(b.dataset.del){S.c.splice(+b.dataset.del,1);render()}
+  else if(b.id==='reset'){S={e:2,c:SAMPLE.map(x=>({...x}))};render()}});
+document.addEventListener('change',e=>{if(e.target.id==='tm'){S.tm=e.target.value;render()}});
+$('addF').addEventListener('submit',e=>{e.preventDefault();const n=$('fn').value.trim();if(!n)return;
+  S.c.push({n,h:$('fh').value,s:$('fs').value.trim(),t:+$('ft').value,p:+$('fp').value});$('fn').value='';$('fs').value='';render()});
+render();
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db){sync('この端末だけに保存しています');return}
+  cloud=db.doc('plan/day2');sync('同期を確認しています…');
+  const to=setTimeout(()=>{if(!cloudReady)sync('同期を確認できません（この端末に保存中）')},10000);
+  cloud.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.exists)return;clearTimeout(to);
+    if(snap.exists){const d=snap.data();if(d.s&&d.s!==lastSent){try{const r=JSON.parse(d.s);applying=true;S=Object.assign({},S,r);lastSent=d.s;render();applying=false}catch(e){applying=false}}}
+    const first=!cloudReady;cloudReady=true;sync('PCとスマホで同期中');if(first&&!snap.exists)save()},e=>{clearTimeout(to);sync('同期できませんでした（この端末に保存中）')});
+}catch(e){sync('この端末だけに保存しています')}})();
+}
+</script>
+</body>
+</html>
