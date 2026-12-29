@@ -192,15 +192,17 @@ function drawVenue(){const sv=document.getElementById('vmap');if(!sv)return;cons
     `<text x="${(x+w/2).toFixed(0)}" y="${(y+h/2+(r.q?-2:5)).toFixed(0)}" text-anchor="middle" font-size="${r.q?11:14}" font-weight="800" fill="${on?'#fff':'#b9b0dc'}">${r.n.split('|').map((t,i)=>`<tspan x="${(x+w/2).toFixed(0)}" dy="${i?14:0}">${t}${!i&&on?'・'+S.c.filter(c=>c.h===r.h).length:''}</tspan>`).join('')}</text>`});
   VPOI.forEach(p=>{const x=vx(p.o),y=vy(p.a);g+=`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2" fill="#ffcf4a"/><text x="${p.l?x-8:x+10}" y="${p.l?y+20:y+4}"  font-size="11" fill="#ffcf4a">${p.n}</text>`});
   if(S.geo){const x=vx(S.geo.o),y=vy(S.geo.a),inb=x>=0&&x<=600&&y>=0&&y<=380;if(inb){const rr=Math.min(120,Math.max(8,S.geo.ac/((VB.lng1-VB.lng0)*90500)*600));
-    g+=`<circle cx="${x}" cy="${y}" r="${rr.toFixed(0)}" fill="#3de3f5" opacity=".15"/><circle class="vpulse" cx="${x}" cy="${y}" r="8" fill="none" stroke="#3de3f5" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="#3de3f5" stroke="#fff" stroke-width="2"/>`}}
+    g+=`<circle cx="${x}" cy="${y}" r="${rr.toFixed(0)}" fill="${S.geo.out?'#ff4d5e':'#3de3f5'}" opacity=".15"/><circle class="vpulse" cx="${x}" cy="${y}" r="8" fill="none" stroke="${S.geo.out?'#ff4d5e':'#3de3f5'}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="${S.geo.out?'#ff4d5e':'#3de3f5'}" stroke="#fff" stroke-width="2"/>`}}
   g+=`<text x="592" y="372" text-anchor="end" font-size="10" fill="#7d74a8">建物の位置は概略・北が上</text>`;sv.innerHTML=g}
-function locate(){const out=t=>{const m=document.getElementById('vmsg');if(m)m.textContent=t};
+function locate(){const out=(t,bad)=>{const m=document.getElementById('vmsg');if(m){m.textContent=t;m.style.color=bad?'#ff4d5e':'';m.style.fontWeight=bad?'800':''}};
   if(!navigator.geolocation)return out('この画面では位置情報を使えません。');out('位置情報を確認しています…');
   try{navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:o,accuracy:ac}=p.coords;S.geo={a,o,ac,t:Date.now()};
     const inside=VAREAS.find(r=>a<=r.a[0]&&a>=r.a[1]&&o>=r.o[0]&&o<=r.o[1]);let bh=null,bd=1e9;for(const [h,[x,y]] of Object.entries(HALLGEO)){const d=Math.hypot((a-x)*111000,(o-y)*90500);if(d<bd){bd=d;bh=h}}
-    if(bd>1500){out(`会場から約${(bd/1000).toFixed(1)}km離れています。`);render();return}
+    if(bd>1500){S.geo.out=true;render();out(`会場外です。会場から約${(bd/1000).toFixed(1)}km離れています。`,true);return}
     if(inside&&inside.h){S.here=inside.h}else if(!inside&&bd<120){S.here=bh}
-    out(`${inside?inside.n.split('|')[0]:(bd<120?bh+'の近く':'会場の外')}にいます（誤差±${Math.round(ac)}m）。屋内は誤差が大きいので、違っていたら上でホールを選び直してください。`);render()},
+    const outside=!(inside&&inside.h)&&!(bd<120);S.geo.out=outside;render();
+    if(outside)out(`会場外です${inside?'（'+inside.n.split('|')[0]+'）':''}。ホールの中ではありません（誤差±${Math.round(ac)}m）。`,true);
+    else out(`${inside?inside.n.split('|')[0]:bh+'の近く'}にいます（誤差±${Math.round(ac)}m）。屋内は誤差が大きいので、違っていたら上でホールを選び直してください。`)},
     ()=>out('位置情報を取得できませんでした。claude.aiの画面内では使えないため、GPS版のページで開いてください。'),{enableHighAccuracy:true,timeout:12000,maximumAge:15000})}catch(e){out('位置情報を使えません。')}}
 const HALLGEO={'東1-3':[35.6296,139.7975],'東7':[35.6312,139.7990],'西1-2':[35.6302,139.7928],'南1-2':[35.6282,139.7930]};
 const nowMin=()=>{if(S.tm){const [h,m]=S.tm.split(':').map(Number);return h*60+m}const d=new Date();return d.getHours()*60+d.getMinutes()};
