@@ -225,8 +225,10 @@ function best(){
   if(S.manual){const r=sim(c);return r}
   let cand;
   if(c.length<=8)cand=perms(c);
-  else{const g=[...c].sort((a,b)=>b.p-a.p||a.t-b.t);cand=[g]}
-  let b=null;for(const o of cand){const r=sim(o);if(!b||r.score>b.score||(r.score===b.score&&r.end<b.end))b=r}
+  else{const hi=HALLS;cand=[[...c],[...c].sort((a,b)=>TIERS[a.t].so-TIERS[b.t].so||hi.indexOf(a.h)-hi.indexOf(b.h)),[...c].sort((a,b)=>b.p-a.p||TIERS[a.t].so-TIERS[b.t].so)]}
+  const better=(r,b)=>!b||r.score>b.score||(r.score===b.score&&r.end<b.end);
+  let b=null,bo=null;for(const o of cand){const r=sim(o);if(better(r,b)){b=r;bo=o}}
+  if(c.length>8){let imp=true,guard=0;while(imp&&guard++<6){imp=false;for(let i=0;i<bo.length;i++)for(let j=i+1;j<bo.length;j++){const o=[...bo];const [x]=o.splice(i,1);o.splice(j,0,x);const r=sim(o);if(better(r,b)){b=r;bo=o;imp=true}}}}
   if(!S.manual)b.rows=b.rows.filter(r=>r.ok).concat(b.rows.filter(r=>!r.ok));
   return b;
 }
