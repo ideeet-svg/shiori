@@ -127,16 +127,25 @@ const HALLS=['東1-3','東7','西1-2','南1-2'];
 const HM={
  '東1-3':{wall:'ア',top:'ユヤモメムミマホヘフヒハノネヌニナトテツチタソセスシサコケクキカオエウイ'.split(''),bot:[],labels:[['東3',0.08],['東2',0.5],['東1',0.92]],note:'東1〜3は一続きのホールです。左が東3、右が東1。外周（ア）が壁サークル。'},
  '東7':{wall:'A',top:'BCDEFGHIJKLMNOPQRSTUVW'.split(''),bot:[],labels:[['東7',0.5]],note:'東7はA〜Wの並びを仮に描いています（公式図は未確認）。外周のAを壁と仮定。'},
- '西1-2':{wall:'',split:true,halls:[{name:'西1',wall:'め',top:'ふひはのねぬになとてつ'.split(''),bot:'むみまほへ'.split('')},{name:'西2',wall:'あ',top:'ちたそせすしさこけくき'.split(''),bot:'かおえうい'.split('')}],note:'左が西1（外周め）、右が西2（外周あ）。'},
- '南1-2':{wall:'a',top:'tsrqponmlkjihgfedcb'.split(''),bot:[],labels:[['南1',0.25],['南2',0.78]],note:'左が南1、右が南2。外周（a）が壁サークル。'}};
+ '西1-2':{wall:'',split:true,halls:[{name:'西1',wall:'め',top:'ふひはのねぬになとてつ'.split(''),bot:'むみまほへ'.split('')},{name:'西2',wall:'あ',top:'ちたそせすしさこけくき'.split(''),bot:'かおえうい'.split('')}],note:'左が西1（外周め）、右が西2（外周あ）。西2の壁「あ」は、上辺が右から40→57、右辺が上から39→22、下辺が左から1→15の並びです。'},
+ '南1-2':{wall:'a',top:'tsrqponmlkjihgfedcb'.split(''),bot:[],labels:[['南1',0.25],['南2',0.78]],note:'左が南1、右が南2。外周（a）が壁サークル。右下が1〜4、右辺が下から5→20、上辺が右から21→の並びです（33番以降の位置は目安）。'}};
 let HSEL=null;
 const parseSp=sp=>{const m=String(sp||'').replace(/^[東西南][0-9]?\s?/,'').match(/^([^\d\-\s])-?(\d+)/);return m?{blk:m[1],num:+m[2]}:null};
+// 壁サークルの番号の並び（西2「あ」と南「a」はサークル配置図から、ほかは目安）
+const WALLRULE={
+ 'あ':n=>n<=15?['b',(n-1)/14]:n<=39?['r',(39-n)/17]:n<=57?['t',1-(n-40)/17]:['l',(n-58)/15],
+ 'a':n=>n<=4?['b',0.85+(4-n)*0.04]:n<=20?['r',1-(n-5)/15]:['t',1-Math.min(1,(n-21)/39)]};
+function wallXY(ch,num,q){const f=WALLRULE[ch];if(!f)return null;const [e,t]=f(num);const k=Math.max(0,Math.min(1,t));
+  if(e==='t')return [q.x0+20+(q.x1-q.x0-40)*k,q.y0];if(e==='b')return [q.x0+20+(q.x1-q.x0-40)*k,q.y1];
+  if(e==='r')return [q.x1,q.y0+20+(q.y1-q.y0-40)*k];return [q.x0,q.y0+20+(q.y1-q.y0-40)*k]}
 function hallSvg(h,pins){
   const W=900,H=300,pad=30;let g='',pos={};
   const drawGroup=(x0,x1,top,bot,wall,label)=>{const cols=Math.max(top.length,1),cw=(x1-x0-pad*2)/cols;
     g+=`<rect x="${x0+6}" y="20" width="${x1-x0-12}" height="${H-40}" rx="14" fill="none" stroke="#ff8cc6" stroke-width="3" stroke-dasharray="2 6"/>`;
     if(label)g+=`<text x="${(x0+x1)/2}" y="16" text-anchor="middle" font-size="15" font-weight="900" fill="#f6f2ff">${label}</text>`;
-    if(wall)pos[wall]={wall:true,x0:x0+6,x1:x1-6,y0:20,y1:H-20};
+    if(wall){pos[wall]={wall:true,x0:x0+6,x1:x1-6,y0:20,y1:H-20};const q=pos[wall];
+      const marks=wall==='あ'?[1,15,22,39,40,57,58]:wall==='a'?[1,5,20,21,40,60]:[];
+      marks.forEach(n=>{const r=wallXY(wall,n,q);if(r)g+=`<text x="${r[0].toFixed(0)}" y="${(r[1]+(r[1]<=q.y0+1?-3:r[1]>=q.y1-1?12:4)).toFixed(0)}" text-anchor="middle" font-size="10" fill="#ff8cc6">${wall}${n}</text>`})}
     const put=(arr,y0,y1)=>arr.forEach((k,i)=>{const cx=x0+pad+cw*i+cw/2;g+=`<rect x="${cx-cw*0.36}" y="${y0}" width="${cw*0.72}" height="${y1-y0}" rx="3" fill="#2c1f73"/><text x="${cx}" y="${y1+14}" text-anchor="middle" font-size="12" fill="#b9b0dc">${k}</text>`;pos[k]={x:cx,y0,y1}});
     if(bot.length){put(top,44,128);const bw=(x1-x0-pad*2)/Math.max(bot.length,1);bot.forEach((k,i)=>{const cx=x0+pad+bw*i+bw/2;g+=`<rect x="${cx-cw*0.36}" y="170" width="${cw*0.72}" height="84" rx="3" fill="#2c1f73"/><text x="${cx}" y="268" text-anchor="middle" font-size="12" fill="#b9b0dc">${k}</text>`;pos[k]={x:cx,y0:170,y1:254}})}
     else put(top,44,250);};
@@ -144,7 +153,9 @@ function hallSvg(h,pins){
   if(d.split){drawGroup(0,W/2-6,d.halls[0].top,d.halls[0].bot,d.halls[0].wall,d.halls[0].name);drawGroup(W/2+6,W,d.halls[1].top,d.halls[1].bot,d.halls[1].wall,d.halls[1].name)}
   else{drawGroup(0,W,d.top,d.bot,d.wall,'');(d.labels||[]).forEach(([t,f])=>g+=`<text x="${W*f}" y="16" text-anchor="middle" font-size="15" font-weight="900" fill="#f6f2ff">${t}</text>`)}
   const pts=[];pins.forEach(p=>{const sp=parseSp(p.c.s);if(!sp)return;const q=pos[sp.blk];if(!q)return;let x,y;
-    if(q.wall){const top=sp.num<=40,f=top?(sp.num-1)/39:Math.min(1,(sp.num-41)/39);x=q.x0+20+(q.x1-q.x0-40)*(top?f:1-f);y=top?q.y0:q.y1}
+    const wx=q.wall?wallXY(sp.blk,sp.num,q):null;
+    if(wx){[x,y]=wx}
+    else if(q.wall){const top=sp.num<=40,f=top?(sp.num-1)/39:Math.min(1,(sp.num-41)/39);x=q.x0+20+(q.x1-q.x0-40)*(top?f:1-f);y=top?q.y0:q.y1}
     else{const f=Math.min(1,((sp.num-1)%32)/31);x=q.x;y=q.y0+6+(q.y1-q.y0-12)*f}
     pts.push([x,y,p])});
   const okp=pts.filter(q=>q[2].ok).sort((a,b)=>a[2].no-b[2].no);if(okp.length>1)g+=`<path d="${okp.map(([x,y],i)=>(i?'L':'M')+x.toFixed(0)+' '+y.toFixed(0)).join('')}" fill="none" stroke="#3de3f5" stroke-width="3" stroke-dasharray="7 6" opacity=".8"/>`;
