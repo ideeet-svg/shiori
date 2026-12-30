@@ -65,6 +65,7 @@ svg.hmap{display:block;height:auto;min-width:640px;width:100%}
 #vmap{display:block;width:100%;height:auto}
 @keyframes vpulse{0%{r:8;opacity:1}100%{r:26;opacity:0}}
 .vpulse{animation:vpulse 1.6s ease-out infinite}
+.xl{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#000;border:1px solid #555;color:#fff!important;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -93,6 +94,7 @@ svg.hmap{display:block;height:auto;min-width:640px;width:100%}
   <button id="reset" class="x" type="button">最初の組み合わせに戻す</button>
 </section>
 <section>
+  <p class="note" style="margin:0 0 6px">各サークルの「𝕏 最新」を押すと、Xの最新投稿（完売・列の告知）が新しい順で開きます。列の長さを自動で取り込む機能ではありません。</p>
   <p class="note" id="sync" style="margin:0 0 8px">この端末に保存しています</p>
   <div class="now" id="nowbox"></div>
   <div class="vwrap"><div class="row" style="margin:0 0 6px"><b style="margin-right:12px">会場全体マップ</b><button type="button" id="here" class="x">📍 現在地</button></div>
@@ -170,6 +172,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 const sync=t=>{const el=document.getElementById('sync');if(el)el.textContent=t};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XH={'わたお':'wait_ar','憂姫はぐれ':'yuukihagure','イコモチ':'icomochi_info'};
+const xurl=c=>{const n=c.n.replace(/（.*/,''),h=XH[c.n];const q=h?`from:${h}`:c.n.startsWith('Thu')?'ちゅーちゅーまうんてん':`${n} C109 (完売 OR 列 OR 最後尾 OR 頒布)`;return 'https://x.com/search?q='+encodeURIComponent(q)+'&f=live'};
+const xbtn=c=>`<a class="xl" href="${xurl(c)}" target="_blank" rel="noopener" aria-label="${esc(c.n)}のX最新投稿">𝕏 最新</a>`;
 const nm=c=>/^https:\/\//.test(c.src||'')?`<a href="${esc(c.src)}" target="_blank" rel="noopener">${esc(c.n)}</a>`:esc(c.n);
 const hm=m=>`${Math.floor(m/60)}:${String(Math.round(m)%60).padStart(2,'0')}`;
 const mv=(a,b)=>a===b?3:MOVE[a+'|'+b]||MOVE[b+'|'+a]||15;
@@ -239,7 +244,7 @@ function renderLeft(){
   $('cnt').textContent=S.c.length;
   $('mode').innerHTML=`<button type="button" data-m="0" aria-pressed="${!S.manual}">おすすめ順で回る</button><button type="button" data-m="1" aria-pressed="${!!S.manual}">この並び順で回る</button>`;
   $('rtitle').textContent=S.manual?'この並び順で回った場合':'おすすめの順番';
-  $('list').innerHTML=S.c.map((c,i)=>`<div class="c"><div><b>${nm(c)}</b> ${c.p>=2?`<span class="must">${c.p===3?'★★':'★'}</span>`:''}<small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}${c.memo?'・'+esc(c.memo):''}</small></div><div class="ud"><button class="x" type="button" data-up="${i}" aria-label="${esc(c.n)}を上へ" ${i?'':'disabled'}>↑</button><button class="x" type="button" data-dn="${i}" aria-label="${esc(c.n)}を下へ" ${i<S.c.length-1?'':'disabled'}>↓</button><button class="x" type="button" data-del="${i}" aria-label="${esc(c.n)}を外す">外す</button></div></div>`).join('')||'<p class="note">まだありません。下のフォームから追加してください。</p>';
+  $('list').innerHTML=S.c.map((c,i)=>`<div class="c"><div><b>${nm(c)}</b> ${c.p>=2?`<span class="must">${c.p===3?'★★':'★'}</span>`:''}<small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}${c.memo?'・'+esc(c.memo):''}</small> ${xbtn(c)}</div><div class="ud"><button class="x" type="button" data-up="${i}" aria-label="${esc(c.n)}を上へ" ${i?'':'disabled'}>↑</button><button class="x" type="button" data-dn="${i}" aria-label="${esc(c.n)}を下へ" ${i<S.c.length-1?'':'disabled'}>↓</button><button class="x" type="button" data-del="${i}" aria-label="${esc(c.n)}を外す">外す</button></div></div>`).join('')||'<p class="note">まだありません。下のフォームから追加してください。</p>';
   const inn=new Set(S.c.map(c=>c.n));$('pool').innerHTML=POOL.filter(c=>!inn.has(c.n)).map(c=>`<div class="c"><div><b>${nm(c)}</b><small><span class="tag t${c.t}">${TIERS[c.t].n}</span>${esc(c.s)}・${esc(c.memo)}</small></div><button class="x" type="button" data-pool="${esc(c.n)}">追加</button></div>`).join('')||'<p class="note">候補はすべて追加済みです。</p>';
   $('fh').innerHTML=HALLS.map(h=>`<option>${h}</option>`).join('');
   $('ft').innerHTML=TIERS.map(t=>`<option value="${t.k}">${t.n}</option>`).join('');
@@ -250,7 +255,7 @@ function renderRight(){
   const must=S.c.filter(c=>c.p>=2).length,gotMust=b.rows.filter(r=>r.ok&&r.c.p>=2).length,wait=b.rows.reduce((s,r)=>s+(r.ok?r.w:0),0);
   $('sum').innerHTML=`<div><span>買える見込み</span><b>${b.got}/${b.rows.length}</b></div><div><span>★の確保</span><b>${gotMust}/${must}</b></div><div><span>回り終わり</span><b>${hm(b.end)}</b></div>`;
   const mx=Math.max(...b.rows.map(r=>r.w));
-  $('tl').innerHTML=b.rows.map((r,i)=>`<li class="${r.ok?'':'miss'}"><div class="tm">${r.ok?hm(r.arr):'—'}</div><div><b>${i+1}. ${nm(r.c)}</b> ${r.c.p>=2?`<span class="must">${r.c.p===3?'★★':'★'}</span>`:''}<br><small class="note"><span class="tag t${r.c.t}">${TIERS[r.c.t].n}</span>${esc(r.c.h)} ${esc(r.c.s)}・${r.ok?`待ち約${Math.round(r.w)}分 → ${hm(r.end)}に購入`:`${S.live?"今からでは":"この入場枠では"}売り切れに間に合わない見込み（目安 ${hm(r.so)}）`}</small>${S.live?`<div class="act"><button type="button" class="x" data-got="${esc(r.c.n)}">買えた</button><button type="button" class="x" data-gone="${esc(r.c.n)}">売り切れ</button></div>`:''}<div class="bar"><i style="width:${r.w/mx*100}%;background:${r.ok?'var(--cy)':'var(--red)'}"></i></div></div></li>`).join('');
+  $('tl').innerHTML=b.rows.map((r,i)=>`<li class="${r.ok?'':'miss'}"><div class="tm">${r.ok?hm(r.arr):'—'}</div><div><b>${i+1}. ${nm(r.c)}</b> ${xbtn(r.c)} ${r.c.p>=2?`<span class="must">${r.c.p===3?'★★':'★'}</span>`:''}<br><small class="note"><span class="tag t${r.c.t}">${TIERS[r.c.t].n}</span>${esc(r.c.h)} ${esc(r.c.s)}・${r.ok?`待ち約${Math.round(r.w)}分 → ${hm(r.end)}に購入`:`${S.live?"今からでは":"この入場枠では"}売り切れに間に合わない見込み（目安 ${hm(r.so)}）`}</small>${S.live?`<div class="act"><button type="button" class="x" data-got="${esc(r.c.n)}">買えた</button><button type="button" class="x" data-gone="${esc(r.c.n)}">売り切れ</button></div>`:''}<div class="bar"><i style="width:${r.w/mx*100}%;background:${r.ok?'var(--cy)':'var(--red)'}"></i></div></div></li>`).join('');
   let path='',prev=null,seen={};
   const pts=b.rows.filter(r=>r.ok).map((r,i)=>{const [x,y]=POS[r.c.h];const k=r.c.h;seen[k]=(seen[k]||0)+1;return [x+(seen[k]-1)*14-14,y+((seen[k]-1)%2)*10,r,i]});
   pts.forEach(([x,y],i)=>{path+=(i?'L':'M')+x+' '+y});
