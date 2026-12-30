@@ -79,6 +79,7 @@ svg.hmap{display:block;height:auto;min-width:640px;width:100%}
 <body>
 <header><div class="w">
   <h1>12/30 2日目の回り方</h1>
+  <p style="margin:6px 0 0"><a href="#vmap" style="color:#fff;font-weight:800;background:#ffffff22;padding:6px 12px;border-radius:999px;text-decoration:none">📍 会場マップ・📄 配置図へ</a></p>
   <p>2日目の参加を公開で告知している実在サークル（男性ファンの多いVTuber系イラストレーター中心・成人向けは除外）から、並び時間と売り切れの見込みを計算して、いちばん多く買える順番を出します。自分用の非公開ページです。</p>
 </div></header>
 <main class="w">
@@ -107,18 +108,19 @@ svg.hmap{display:block;height:auto;min-width:640px;width:100%}
   <div class="now" id="nowbox"></div>
   <div class="vwrap"><div class="row" style="margin:0 0 6px"><b style="margin-right:12px">会場全体マップ</b><button type="button" id="here" class="x">📍 現在地</button></div>
   <svg id="vmap" viewBox="0 0 600 380" role="img" aria-label="ビッグサイト周辺の地図と現在地"></svg>
-  <p class="note" id="vmsg" style="margin:4px 0 0">「現在地」を押すと、GPSで会場のどこにいるかを地図に出し、いるホールも自動で選びます。</p></div>
+  <p class="note" id="vmsg" style="margin:4px 0 0">「現在地」を押すと、GPSで会場のどこにいるかを地図に出し、いるホールも自動で選びます。</p>
+    <details class="mymaps" open style="margin-top:10px"><summary style="cursor:pointer;font-weight:800">📄 配置図（自分の画像）</summary>
+   <p class="note" style="margin:6px 0">「配置図を読み込む」でスマホの写真（公式配置図のスクショなど）を選ぶと、この端末の中だけに保存されます。ネットには上がりません。電波が弱くても見られます。</p>
+   <div class="row"><button type="button" id="mmAdd" class="x">＋ 配置図を読み込む</button></div>
+   <input type="file" id="mmPick" accept="image/*" multiple hidden>
+   <div id="mmGrid" class="mmgrid"></div></details></div>
   <h2 id="rtitle">おすすめの順番</h2>
   <div class="sum" id="sum"></div>
   <svg class="map" id="map" viewBox="0 0 360 170" aria-label="ホールの位置と回る順番"></svg>
   <div class="seg" id="htabs" style="margin-top:6px"></div>
   <div class="hwrap"><svg class="hmap" id="hmap" aria-label="ホールの配置図と目当てのスペース"></svg></div>
   <p class="note" id="hnote" style="margin:4px 0 0"></p>
-  <details class="mymaps" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">配置図（自分の画像）</summary>
-   <p class="note" style="margin:6px 0">「配置図を読み込む」でスマホの写真（公式配置図のスクショなど）を選ぶと、この端末の中だけに保存されます。ネットには上がりません。電波が弱くても見られます。</p>
-   <div class="row"><button type="button" id="mmAdd" class="x">＋ 配置図を読み込む</button></div>
-   <input type="file" id="mmPick" accept="image/*" multiple hidden>
-   <div id="mmGrid" class="mmgrid"></div></details>
+
   <div id="mmLb" hidden><button type="button" id="mmClose" class="x">閉じる</button><button type="button" id="mmDel" class="x">この画像を消す</button><div id="mmScroll"><img id="mmImg" alt="配置図"></div></div>
   <ol class="tl" id="tl"></ol>
   <div class="why" id="why"></div>
