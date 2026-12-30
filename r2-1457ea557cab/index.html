@@ -66,6 +66,14 @@ svg.hmap{display:block;height:auto;min-width:640px;width:100%}
 @keyframes vpulse{0%{r:8;opacity:1}100%{r:26;opacity:0}}
 .vpulse{animation:vpulse 1.6s ease-out infinite}
 .xl{display:inline-block;margin-left:6px;padding:2px 10px;border-radius:999px;background:#000;border:1px solid #555;color:#fff!important;font-size:12px;font-weight:700;text-decoration:none;vertical-align:middle}
+.mmgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.mmgrid button{padding:0;min-height:0;border-radius:10px;overflow:hidden;background:#fff;border:0}
+.mmgrid img{display:block;width:100%;height:120px;object-fit:cover}
+#mmLb{position:fixed;inset:0;z-index:50;background:#07041a;display:flex;flex-direction:column}
+#mmLb[hidden]{display:none}
+#mmLb>button{position:absolute;top:10px;z-index:2}#mmClose{right:10px}#mmDel{left:10px}
+#mmScroll{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;padding-top:60px}
+#mmImg{display:block;width:200%;max-width:none;height:auto}
 </style>
 </head>
 <body>
@@ -106,6 +114,12 @@ svg.hmap{display:block;height:auto;min-width:640px;width:100%}
   <div class="seg" id="htabs" style="margin-top:6px"></div>
   <div class="hwrap"><svg class="hmap" id="hmap" aria-label="ホールの配置図と目当てのスペース"></svg></div>
   <p class="note" id="hnote" style="margin:4px 0 0"></p>
+  <details class="mymaps" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">配置図（自分の画像）</summary>
+   <p class="note" style="margin:6px 0">「配置図を読み込む」でスマホの写真（公式配置図のスクショなど）を選ぶと、この端末の中だけに保存されます。ネットには上がりません。電波が弱くても見られます。</p>
+   <div class="row"><button type="button" id="mmAdd" class="x">＋ 配置図を読み込む</button></div>
+   <input type="file" id="mmPick" accept="image/*" multiple hidden>
+   <div id="mmGrid" class="mmgrid"></div></details>
+  <div id="mmLb" hidden><button type="button" id="mmClose" class="x">閉じる</button><button type="button" id="mmDel" class="x">この画像を消す</button><div id="mmScroll"><img id="mmImg" alt="配置図"></div></div>
   <ol class="tl" id="tl"></ol>
   <div class="why" id="why"></div>
 </section>
@@ -294,6 +308,18 @@ function renderNow(){
    <p class="note" id="gpsmsg" style="margin:6px 0 0">${esc(S.gmsg||'買えたら「買えた」、売り切れなら「売り切れ」を押すと、残りのルートを組み直します。')}</p>`+
    (done.length?`<p class="note" style="margin:8px 0 0">${done.map(c=>`<span class="${st[c.n]==='got'?'ok':'ng'}">${st[c.n]==='got'?'✓':'✗'} ${esc(c.n)}</span> <button type="button" class="x" data-undo="${esc(c.n)}" style="min-height:30px;padding:0 8px">戻す</button>`).join('　')}</p>`:''):'');
 }
+const MMDB=new Promise((ok,ng)=>{try{const r=indexedDB.open('shiori-maps',1);r.onupgradeneeded=()=>r.result.createObjectStore('m',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}});
+const mmTx=async(mode,fn)=>{const db=await MMDB;return new Promise((ok,ng)=>{const t=db.transaction('m',mode);const st=t.objectStore('m');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ng(t.error)})};
+let MM=[],mmU={},mmCur=null;
+async function mmLoad(){try{MM=await mmTx('readonly',st=>st.getAll())||[]}catch(e){MM=[]}mmDraw()}
+function mmDraw(){const g=document.getElementById('mmGrid');if(!g)return;g.innerHTML=MM.map(m=>{if(!mmU[m.id])mmU[m.id]=URL.createObjectURL(m.blob);return `<button type="button" data-mm="${m.id}"><img src="${mmU[m.id]}" alt="配置図"></button>`}).join('')||'<p class="note">まだありません。</p>'}
+document.addEventListener('change',async e=>{if(e.target.id!=='mmPick')return;for(const f of [...e.target.files]){const v={id:'m'+Date.now()+Math.random().toString(36).slice(2,6),blob:f,ts:Date.now()};try{await mmTx('readwrite',st=>st.put(v));MM.push(v)}catch(err){}}e.target.value='';mmDraw()});
+document.addEventListener('click',async e=>{const t=e.target.closest('#mmAdd,[data-mm],#mmClose,#mmDel');if(!t)return;
+  if(t.id==='mmAdd')document.getElementById('mmPick').click();
+  else if(t.dataset.mm){mmCur=t.dataset.mm;document.getElementById('mmImg').src=mmU[mmCur];document.getElementById('mmLb').hidden=false}
+  else if(t.id==='mmClose')document.getElementById('mmLb').hidden=true;
+  else if(t.id==='mmDel'&&mmCur){await mmTx('readwrite',st=>st.delete(mmCur));MM=MM.filter(m=>m.id!==mmCur);document.getElementById('mmLb').hidden=true;mmDraw()}});
+setTimeout(mmLoad,0);
 function render(){renderLeft();renderNow();renderRight();drawVenue();save()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.e){S.e=+b.dataset.e;render()}
