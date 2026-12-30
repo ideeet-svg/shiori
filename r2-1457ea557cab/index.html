@@ -161,6 +161,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.c))S={e:2,c:SAMPLE.map(x=>({...x}))};
 const REMOVED=[];
 if(!S.books1){S.books1=true;S.c=PICK.map(n=>({...POOL.find(c=>c.n===n)}));S.manual=true}
+if(!S.books2b){S.books2b=true;['りいちゅ','加川壱互','さいね','ana','七瀬ここあ','木なこ','MAIRO','ななかぐら'].forEach(n=>{if(!S.c.some(c=>c.n===n)){const q=POOL.find(c=>c.n===n);if(q)S.c.push({...q})}});S.manual=true}
 S.c=S.c.filter(c=>!REMOVED.includes(c.n)).map(c=>{const q=POOL.find(x=>x.n===c.n);return q?{...q,p:c.p}:c});
 let cloud=null,cloudReady=false,lastSent='',pushT=0,applying=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
